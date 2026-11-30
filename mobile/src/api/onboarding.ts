@@ -40,6 +40,8 @@ export async function submitOnboarding(
 
 /** Preferências do plano que moram na conta (PATCH /api/v1/account/settings, backend M2). */
 export interface AccountPrefsPatch {
+  /** Como o app chama o aluno (2 a 40 letras). */
+  display_name?: string;
   /** null apaga o objetivo. */
   goal?: AccountGoal | null;
   /** null ou "" apaga a nota. */
@@ -49,7 +51,7 @@ export interface AccountPrefsPatch {
 }
 
 /**
- * Grava objetivo, nota, minutos por dia e/ou idioma de interface na conta e devolve
+ * Grava nome, objetivo, nota, minutos por dia e/ou idioma de interface na conta e devolve
  * os ajustes como o servidor guardou.
  */
 export async function saveAccountPrefs(patch: AccountPrefsPatch, options: { signal?: AbortSignal } = {}): Promise<AccountSettings> {

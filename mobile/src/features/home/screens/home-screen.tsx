@@ -69,7 +69,7 @@ export function HomeScreen() {
   }
   const { user } = session;
   const { snapshot, status } = plan;
-  const name = givenName(user.email, user.display_name);
+  const name = givenName(user.display_name);
   const level = user.level;
   const currentUnitId = path.data?.current_unit_id ?? null;
   const currentUnit = findUnit(path.data, currentUnitId);
@@ -78,6 +78,8 @@ export function HomeScreen() {
   const goalMet = snapshot.xpGoal > 0 && snapshot.xpToday >= snapshot.xpGoal;
   const cta = status === "continue" ? shell.continueToday : status === "done" ? shell.reviewToday : shell.startToday;
   const dek = status === "continue" ? t.dekContinue : status === "done" ? t.dekDone : t.dekStart;
+  // A etapa em que o aluno está (a primeira ainda não feita): destaque igual ao da régua.
+  const currentPhase = status === "done" ? null : (plan.phases.find((phase) => !plan.completed.includes(phase.id))?.id ?? null);
 
   const sessionCard = (
     <TactilePanel testID="home-session" tone={status === "done" ? "plain" : "accent"} padding={phone ? 18 : 24} style={{ gap: 16 }}>
@@ -85,7 +87,7 @@ export function HomeScreen() {
         <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
           <PanelKicker icon="sun">{`${t.sessionKicker} · ${shell.minutes(plan.minutes)}`}</PanelKicker>
           <Text accessibilityRole="header" style={{ fontFamily: tactile.serif, fontSize: phone ? 26 : 32, lineHeight: phone ? 32 : 38, fontWeight: "600", color: tactile.ink }}>
-            {t.sessionTitle}
+            {t.sessionTitle(plan.minutes)}
           </Text>
           <Text style={{ fontFamily: tactile.font, fontSize: 15, lineHeight: 22, color: tactile.body }}>{dek}</Text>
           {currentUnit && status !== "done" ? (
@@ -109,14 +111,19 @@ export function HomeScreen() {
       </View>
 
       <View style={{ gap: 6 }}>
-        <SessionRuler phases={plan.phases} currentSeconds={plan.rulerAt} showLabels={false} />
+        <SessionRuler phases={plan.phases} currentSeconds={plan.rulerAt} showLabels={false} totalDurationSeconds={plan.totalSeconds} />
         <View testID="home-plan" style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 14, rowGap: 4 }}>
-          {phaseDurations(plan.phases).map((phase) => {
+          {phaseDurations(plan.phases, plan.totalSeconds).map((phase) => {
             const done = plan.completed.includes(phase.id) || status === "done";
+            const current = phase.id === currentPhase;
             return (
               <View key={phase.id} style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-                {done ? <TactileIcon name="check" size={13} color={tactile.primary} strokeWidth={3} /> : <View style={{ width: 7, height: 7, borderRadius: 999, backgroundColor: tactile.borderStrong }} />}
-                <Text style={{ fontFamily: tactile.font, fontSize: 13, fontWeight: "700", color: done ? tactile.primaryInk : tactile.body }}>
+                {done ? (
+                  <TactileIcon name="check" size={13} color={tactile.primary} strokeWidth={3} />
+                ) : (
+                  <View style={{ width: 8, height: 8, borderRadius: 999, backgroundColor: current ? tactile.primary : tactile.surface, borderWidth: 1.5, borderColor: current ? tactile.primary : "#99D5CC" }} />
+                )}
+                <Text style={{ fontFamily: tactile.font, fontSize: 13, fontWeight: current ? "800" : "700", color: done || current ? tactile.primaryInk : tactile.body }}>
                   {phaseName(phase.id, locale)}
                   <Text style={{ fontWeight: "600", color: tactile.muted }}>{` ${formatMinutes(phase.seconds, bcp47)}`}</Text>
                 </Text>

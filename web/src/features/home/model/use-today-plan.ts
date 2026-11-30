@@ -1,8 +1,9 @@
 import { useCallback, useMemo, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { dailyRunKey, loadDailyRun } from "@/components/session/daily-run-store";
+import { dailyGoalMinutes, useJourney } from "@/lib/journey";
 import { useProgress } from "@/lib/progress";
-import { SESSION_PHASES, SESSION_SECONDS, listeningGap, sessionPhases, type DailyRun, type SessionPhase } from "@/lib/session-clock";
+import { SESSION_PHASES, listeningGap, sessionPhases, type DailyRun, type SessionPhase } from "@/lib/session-clock";
 import { useSession } from "@/lib/session";
 import { useToday, type TodaySnapshot } from "@/lib/today";
 import { completedToday, rulerSeconds, sessionStatus, type SessionStatus } from "./home-model";
@@ -16,7 +17,9 @@ export interface TodayPlan {
   totalPhases: number;
   /** Posição da régua (segundos), a partir das etapas concluídas. */
   rulerAt: number;
+  /** Meta diária do aluno (10, 20 ou 30 min): o relógio divide esse total entre as etapas. */
   minutes: number;
+  totalSeconds: number;
 }
 
 /**
@@ -27,6 +30,7 @@ export function useTodayPlan(): TodayPlan {
   const session = useSession();
   const snapshot = useToday();
   const progress = useProgress();
+  const minutes = dailyGoalMinutes(useJourney());
   const [run, setRun] = useState<DailyRun | null>(null);
 
   const userId = session?.user.id;
@@ -39,7 +43,12 @@ export function useTodayPlan(): TodayPlan {
   );
 
   return useMemo(() => {
-    const phases = sessionPhases({ dueCount: snapshot.dueCount, listeningGap: listeningGap(progress.skills) });
+    const totalSeconds = minutes * 60;
+    const phases = sessionPhases({
+      dueCount: snapshot.dueCount,
+      listeningGap: listeningGap(progress.skills),
+      totalDurationSeconds: totalSeconds,
+    });
     const status = sessionStatus({
       today: snapshot.today,
       sessionDoneToday: snapshot.sessionDoneToday,
@@ -53,8 +62,9 @@ export function useTodayPlan(): TodayPlan {
       phases,
       completed,
       totalPhases: SESSION_PHASES.length,
-      rulerAt: rulerSeconds(phases, completed, status),
-      minutes: Math.round(SESSION_SECONDS / 60),
+      rulerAt: rulerSeconds(phases, completed, status, totalSeconds),
+      minutes,
+      totalSeconds,
     };
-  }, [snapshot, progress.skills, progress.lessonDate, run]);
+  }, [snapshot, progress.skills, progress.lessonDate, run, minutes]);
 }

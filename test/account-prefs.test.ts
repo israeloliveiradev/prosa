@@ -53,6 +53,14 @@ describe("account preferences in PATCH /account/settings", () => {
     assert.ok("goal" in body);
   });
 
+  it("accepts a trimmed name with the same 2 to 40 letters as sign-up and the database", () => {
+    assert.equal(accountSettingsBodySchema.parse({ display_name: "  Israel  " }).display_name, "Israel");
+    assert.equal(accountSettingsBodySchema.parse({ display_name: "Li" }).display_name, "Li");
+    assert.equal(accountSettingsBodySchema.safeParse({ display_name: " A " }).success, false);
+    assert.equal(accountSettingsBodySchema.safeParse({ display_name: "   " }).success, false);
+    assert.equal(accountSettingsBodySchema.safeParse({ display_name: "x".repeat(41) }).success, false);
+  });
+
   it("rejects an unknown goal, minutes outside 10/20/30 and a note over 200 characters", () => {
     assert.equal(accountSettingsBodySchema.safeParse({ goal: "fun" }).success, false);
     assert.equal(accountSettingsBodySchema.safeParse({ daily_minutes: 15 }).success, false);

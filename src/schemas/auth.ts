@@ -25,6 +25,9 @@ const langSchema = z
 export const registerBodySchema = z.object({
   email: emailSchema,
   password: passwordSchema,
+  /** Como o app chama o aluno; 2 a 40 letras, como exige o banco (users_display_name_len). */
+  display_name: z.string().trim().min(2).max(40).optional(),
+  // O par e o nível de verdade saem do onboarding; aqui só ficam os padrões.
   native_lang: langSchema.default("pt"),
   target_lang: langSchema.default("en"),
   level: cefrLevelSchema.default("A2"),

@@ -422,3 +422,20 @@ describe("profileQuerySchema", () => {
   });
 });
 
+
+describe("register body", () => {
+  it("keeps the learner's name and lets the language pair default until onboarding", () => {
+    const parsed = registerBodySchema.parse({ email: "Ana@Exemplo.com", password: "senha12345", display_name: "  Ana Souza  " });
+    assert.equal(parsed.display_name, "Ana Souza");
+    assert.equal(parsed.email, "ana@exemplo.com");
+    assert.equal(parsed.native_lang, "pt");
+    assert.equal(parsed.target_lang, "en");
+  });
+
+  it("rejects a blank, one-letter or overlong name and still accepts sign-ups without one", () => {
+    assert.equal(registerBodySchema.safeParse({ email: "a@b.co", password: "senha12345", display_name: "   " }).success, false);
+    assert.equal(registerBodySchema.safeParse({ email: "a@b.co", password: "senha12345", display_name: " A " }).success, false);
+    assert.equal(registerBodySchema.safeParse({ email: "a@b.co", password: "senha12345", display_name: "x".repeat(41) }).success, false);
+    assert.equal(registerBodySchema.parse({ email: "a@b.co", password: "senha12345" }).display_name, undefined);
+  });
+});

@@ -26,7 +26,7 @@ const STORAGE_KEY = "prosa.session.v1";
 const LOCALE_SYNC_KEY = "prosa.locale.synced.v1";
 const DEMO_TOKEN = "prosa_demo_token";
 /** Campos da conta que o aparelho também muda (idioma, objetivo, minutos). */
-const PREF_KEYS = ["display_locale", "goal", "goal_note", "daily_minutes"] as const;
+const PREF_KEYS = ["display_name", "display_locale", "goal", "goal_note", "daily_minutes"] as const;
 
 export interface SessionState {
   token: string;
@@ -252,6 +252,8 @@ export async function finishSignIn(ticket: string, code: string): Promise<Accoun
 export async function signUp(input: {
   email: string;
   password: string;
+  /** Como o app chama o aluno; o idioma de estudo é escolhido no onboarding. */
+  display_name?: string;
   native_lang: string;
   target_lang: string;
   /** Opcional: sem nível, o servidor usa o padrão e o nivelamento do primeiro dia decide. */

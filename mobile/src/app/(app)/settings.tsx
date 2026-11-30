@@ -16,12 +16,16 @@ import { useAreaCopy } from "@/lib/copy/area";
 import { ONBOARDING_COPY } from "@/lib/copy/onboarding";
 import { SETTINGS } from "@/lib/copy/settings";
 import { tap } from "@/lib/haptics";
+import { DAILY_MINUTE_CHOICES, saveDailyMinutes } from "@/lib/daily-minutes";
 import { DISPLAY_LOCALES, LOCALE_BCP47, setLocale, useLocale, type DisplayLocale } from "@/lib/i18n";
+import { dailyGoalMinutes, useJourney } from "@/lib/journey";
 import { refreshSession, rememberProfile, signOut, useSession } from "@/lib/session";
 
 type SaveState = "saving" | "saved" | "failed";
 
-const MINUTES: readonly AccountMinutes[] = [10, 20, 30];
+/** 2 a 40 letras: o mesmo limite do servidor e do banco (users_display_name_len). */
+const NAME_MIN = 2;
+const NAME_MAX = 40;
 
 function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
@@ -62,12 +66,17 @@ const inputStyle = {
   minHeight: 48,
 } as const;
 
-/** Ajustes: só o que existe de verdade (idioma, voz, meta diária, lembrete por e-mail, conta). */
+/** Ajustes: só o que existe de verdade (nome, idioma, voz, meta diária, lembrete por e-mail, conta). */
 export default function SettingsScreen() {
   const t = useAreaCopy(SETTINGS);
   const onboarding = useAreaCopy(ONBOARDING_COPY);
   const locale = useLocale();
   const session = useSession();
+  // Os minutos que a sessão usa de verdade (jornada deste aparelho), não só o que a conta guarda.
+  const dailyMinutes = dailyGoalMinutes(useJourney());
+  // null = o aluno ainda não mexeu; o campo mostra o nome da conta.
+  const [name, setName] = useState<string | null>(null);
+  const [nameState, setNameState] = useState<SaveState>();
   const [localeState, setLocaleState] = useState<SaveState>();
   const [minutesState, setMinutesState] = useState<SaveState>();
   const [reminderState, setReminderState] = useState<SaveState>();
@@ -89,6 +98,25 @@ export default function SettingsScreen() {
   const user = session.user;
   const tag = LOCALE_BCP47[locale];
   const goal = user.goal ?? null;
+  const savedName = user.display_name ?? "";
+  const nameValue = name ?? savedName;
+  const nextName = nameValue.trim();
+  const nameChanged = nextName.length >= NAME_MIN && nextName !== savedName;
+
+  async function saveName() {
+    if (!nameChanged || nameState === "saving") {
+      return;
+    }
+    setNameState("saving");
+    try {
+      const saved = await saveAccountPrefs({ display_name: nextName });
+      rememberProfile({ display_name: saved.display_name });
+      setName(null);
+      setNameState("saved");
+    } catch {
+      setNameState("failed");
+    }
+  }
 
   async function chooseLocale(code: DisplayLocale) {
     if (code === locale) {
@@ -107,14 +135,13 @@ export default function SettingsScreen() {
   }
 
   async function chooseMinutes(minutes: AccountMinutes) {
-    if (minutes === user.daily_minutes) {
+    if (minutes === dailyMinutes || minutesState === "saving") {
       return;
     }
     void tap("light");
     setMinutesState("saving");
     try {
-      const saved = await saveAccountPrefs({ daily_minutes: minutes });
-      rememberProfile({ daily_minutes: saved.daily_minutes ?? minutes });
+      await saveDailyMinutes(minutes);
       setMinutesState("saved");
     } catch {
       setMinutesState("failed");
@@ -165,6 +192,30 @@ export default function SettingsScreen() {
 
   return (
     <TactilePage testID="settings-screen" kicker={t.kicker} title={t.title} dek={t.dek}>
+      <Section testID="settings-name" title={t.nameTitle} dek={t.nameDek}>
+        <TextInput
+          testID="settings-name-input"
+          value={nameValue}
+          onChangeText={(value) => {
+            setName(value);
+            setNameState(undefined);
+          }}
+          onSubmitEditing={() => void saveName()}
+          autoComplete="name"
+          textContentType="name"
+          autoCapitalize="words"
+          maxLength={NAME_MAX}
+          placeholder={t.namePlaceholder}
+          accessibilityLabel={t.nameTitle}
+          placeholderTextColor={tactile.faint}
+          style={inputStyle}
+        />
+        <View style={{ alignSelf: "flex-start" }}>
+          <TactileButton testID="settings-name-save" label={t.saveName} variant="secondary" size="sm" disabled={!nameChanged || nameState === "saving"} onPress={() => void saveName()} />
+        </View>
+        <Note state={nameState} t={t} />
+      </Section>
+
       <Section testID="settings-language" title={t.langTitle}>
         <View accessibilityRole="radiogroup" style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
           {DISPLAY_LOCALES.map((code) => (
@@ -188,12 +239,12 @@ export default function SettingsScreen() {
 
       <Section testID="settings-plan" title={t.planTitle}>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-          {MINUTES.map((minutes) => (
+          {DAILY_MINUTE_CHOICES.map((minutes) => (
             <TactileButton
               key={minutes}
               testID={`settings-minutes-${minutes}`}
               label={fill(t.minutes, { n: minutes })}
-              variant={minutes === user.daily_minutes ? "primary" : "secondary"}
+              variant={minutes === dailyMinutes ? "primary" : "secondary"}
               size="sm"
               onPress={() => void chooseMinutes(minutes)}
             />

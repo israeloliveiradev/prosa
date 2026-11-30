@@ -32,11 +32,11 @@ test("cadastro, jornada /start, plano salvo no servidor, F5, sair e entrar de no
   // O cadastro pela tela também manda e-mail: só com o Mailpit (ver fixtures.ts).
   assertLocalMailOnly();
   await press(page, "account-tab-signup");
+  // O cadastro pede só nome, e-mail e senha; o idioma é escolhido no onboarding.
+  await expect(page.locator('[data-testid^="account-target-"], [data-testid^="account-support-"]')).toHaveCount(0);
+  await tid(page, "account-name").fill("Ana Auditoria");
   await tid(page, "account-email").fill(email);
   await tid(page, "account-password").fill(password);
-  // Par de idiomas: alemão com apoio em português.
-  await page.getByTestId("account-target-de").filter({ visible: true }).first().click();
-  await page.getByTestId("account-support-pt").filter({ visible: true }).first().click();
 
   const since = Date.now() - 2000;
   // O cadastro tem limite de 8/min por IP (compartilhado com o outro agente): tenta de novo se vier o erro de excesso.
@@ -57,19 +57,15 @@ test("cadastro, jornada /start, plano salvo no servidor, F5, sair e entrar de no
 
   // Onboarding /start
   await expect(page).toHaveURL(/\/start/, { timeout: 30_000 });
-  // O cadastro já gravou o par escolhido na tela de conta.
+  // O cadastro grava o nome; o par fica no padrão até o onboarding.
   {
     const early = await api(null, "POST", "/api/v1/auth/login", { email, password });
-    expect(early.json.user.target_lang, "par do cadastro (alvo)").toBe("de");
-    expect(early.json.user.native_lang).toBe("pt");
+    expect(early.json.user.display_name, "nome do cadastro").toBe("Ana Auditoria");
   }
   await press(page, "onboarding-begin");
   await expect(tid(page, "onboarding-pair-picker")).toBeVisible();
   await assertLayout(page, "/start pair");
-  // APP BUG (B1-1): a jornada abre com o par padrão (en/pt) e ignora o par escolhido no cadastro. O passo "par" tem de abrir com o par da conta.
-  const opened = JSON.parse((await readStore(page, "prosa.journey.v1")) ?? "{}");
-  expect.soft(opened.target_lang, "o passo par abre com o idioma escolhido no cadastro").toBe("de");
-  // Segue o teste como o aluno faria: escolhe alemão de novo para cobrir o resto da jornada.
+  // O idioma é escolhido aqui: alemão com apoio em português.
   await page.getByTestId("target-lang-de").filter({ visible: true }).first().click();
   await press(page, "onboarding-pair-next");
 

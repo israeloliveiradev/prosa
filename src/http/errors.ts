@@ -10,6 +10,8 @@ export class AppError extends Error {
 
 const PUBLIC_5XX = new Set([
   "Mail is not configured",
+  // O app traduz esta para "o e-mail de validação não saiu"; sem ela o aluno via "Internal server error".
+  "The verification letter did not leave",
   "Lesson generation is already in progress",
   "Lesson generation is paused",
   "Lesson generation is unavailable",

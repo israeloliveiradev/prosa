@@ -77,10 +77,10 @@ import {
   useProgress,
 } from "@/lib/progress";
 import { useProgressReady } from "@/lib/query";
+import { dailyGoalMinutes, useJourney } from "@/lib/journey";
 import { reconstructionDue } from "@/lib/reconstruction";
 import {
   SESSION_PHASES,
-  SESSION_SECONDS,
   completePhase,
   countDue,
   createDailyRun,
@@ -209,7 +209,9 @@ function DailySession({ session }: { session: SessionState }) {
   const [viewing, setViewing] = useState<SessionPhaseId>("review");
   const [deck, setDeck] = useState<SessionCard[]>([]);
   const [deckReady, setDeckReady] = useState(false);
-  const [phases, setPhases] = useState<SessionPhase[]>(() => sessionPhases({ dueCount: 0 }));
+  // A meta diária do aluno (10, 20 ou 30 min) é o total que o relógio divide entre as etapas.
+  const sessionSeconds = dailyGoalMinutes(useJourney()) * 60;
+  const [phases, setPhases] = useState<SessionPhase[]>(() => sessionPhases({ dueCount: 0, totalDurationSeconds: sessionSeconds }));
   const [course, setCourse] = useState<CourseProfile | null>(null);
   const [picked, setPicked] = useState<{ token: string; sentence: string } | null>(null);
   const [saveNote, setSaveNote] = useState<string | null>(null);
@@ -299,9 +301,10 @@ function DailySession({ session }: { session: SessionState }) {
         dueCount: countDue(cards),
         listeningGap: hint?.listeningGap ?? listeningGap(getProgress().skills),
         slowStart: hint?.slowStart,
+        totalDurationSeconds: sessionSeconds,
       }),
     );
-  }, [setPhases]);
+  }, [setPhases, sessionSeconds]);
 
   /* Monta a fila de revisão (FSRS local + servidor) e o plano de tempo do curso. */
   const runLoaded = Boolean(run);
@@ -637,7 +640,7 @@ function DailySession({ session }: { session: SessionState }) {
   }
 
   const statuses = Object.fromEntries(SESSION_PHASES.map((id) => [id, phaseStatus(run ?? EMPTY_RUN, id)])) as Record<SessionPhaseId, PhaseStatus>;
-  const spans = phaseSpans(phases);
+  const spans = phaseSpans(phases, sessionSeconds);
   const retrying = query.isFetching && Boolean(query.error);
   const loading = !lesson && (!ready || (allowed && !query.error));
   const blocked = ready && !allowed && !lesson;
@@ -674,7 +677,7 @@ function DailySession({ session }: { session: SessionState }) {
         viewing={viewing}
         spans={spans}
         elapsed={run?.elapsed ?? 0}
-        total={SESSION_SECONDS}
+        total={sessionSeconds}
         onSelect={goTo}
         onExit={exit}
       />

@@ -33,7 +33,7 @@ test("o idioma de tela troca nos 7 idiomas, vale na conta e sobrevive ao F5 @mob
   expect([...DISPLAY_LOCALES].sort()).toEqual([...order].sort());
   // A tela é comparada com as tabelas do próprio app: uma tabela copiada do português passaria. Cada idioma
   // tem de ter rótulos próprios (no máximo 2 dos 8 iguais ao pt, ex.: "Ajustes" em es).
-  const fields = (c: (typeof order)[number]) => [SHELL_COPY[c].navToday, SHELL_COPY[c].navPath, SHELL_COPY[c].navReading, SHELL_COPY[c].navTalk, SHELL_COPY[c].navYou, SETTINGS[c].title, HOME_COPY[c].sessionTitle, PATH_COPY[c].title];
+  const fields = (c: (typeof order)[number]) => [SHELL_COPY[c].navToday, SHELL_COPY[c].navPath, SHELL_COPY[c].navReading, SHELL_COPY[c].navTalk, SHELL_COPY[c].navYou, SETTINGS[c].title, HOME_COPY[c].sessionTitle(20), PATH_COPY[c].title];
   for (const c of order.filter((item) => item !== "pt")) {
     const same = fields(c).filter((value, index) => value === fields("pt")[index]).length;
     expect(same, `tabela de ${c} igual ao português em ${same} de 8 rótulos`).toBeLessThanOrEqual(2);
@@ -56,7 +56,7 @@ test("o idioma de tela troca nos 7 idiomas, vale na conta e sobrevive ao F5 @mob
 
     // Hoje e Trilha no idioma.
     await spaGo(page, "/");
-    await expect(page.getByText(HOME_COPY[code].sessionTitle, { exact: true }).first(), `título de Hoje em ${code}`).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(HOME_COPY[code].sessionTitle(20), { exact: true }).first(), `título de Hoje em ${code}`).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText(shell.navToday, { exact: true }).first()).toBeVisible();
     await assertLayout(page, `Hoje ${code}`);
     await spaGo(page, "/path");
@@ -83,7 +83,7 @@ test("o idioma da conta no servidor vale sobre o idioma guardado no aparelho @mo
   await page.goto("/");
   await expect(navItem(page, "today")).toBeVisible({ timeout: 20_000 });
   await expect(navItem(page, "today")).toHaveText(SHELL_COPY.de.navToday, { timeout: 20_000 });
-  await expect(page.getByText(HOME_COPY.de.sessionTitle, { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(HOME_COPY.de.sessionTitle(20), { exact: true }).first()).toBeVisible();
   expect(await readStore(page, "prosa.locale.v1")).toContain("de");
   // O servidor não foi sobrescrito pelo japonês do aparelho.
   expect((await api(session.token, "GET", "/api/v1/account/settings")).json.display_locale).toBe("de");

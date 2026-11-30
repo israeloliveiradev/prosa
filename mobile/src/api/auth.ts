@@ -15,6 +15,8 @@ import {
 export interface RegisterInput {
   email: string;
   password: string;
+  /** Como o app chama o aluno (users.display_name). */
+  display_name?: string;
   native_lang: string;
   target_lang: string;
   /** Opcional: sem nível, o servidor usa o padrão dele (o nivelamento do primeiro dia decide). */

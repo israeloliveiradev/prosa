@@ -27,9 +27,9 @@ import { readStreak, type StreakView } from "../services/streak.js";
 let fillerHash: Promise<string> | null = null;
 
 /** Colunas do usuário nas respostas de login, verificação e 2FA (com o idioma de interface da conta). */
-const SESSION_USER_COLUMNS = "id, email, native_lang, target_lang, level, plan, role, display_locale";
+const SESSION_USER_COLUMNS = "id, email, native_lang, target_lang, level, plan, role, display_locale, display_name";
 
-type SessionUserRow = AuthUser & { display_locale: DisplayLocale };
+type SessionUserRow = AuthUser & { display_locale: DisplayLocale; display_name: string | null };
 
 /**
  * O usuário devolvido com o token: AuthUser + display_locale, para o cliente adotar o idioma
@@ -40,10 +40,10 @@ async function sessionUser(
   row: SessionUserRow,
   emails: ReadonlySet<string>,
 ): Promise<SessionUserRow & StreakView> {
-  const { display_locale, ...base } = row;
+  const { display_locale, display_name, ...base } = row;
   const user = await promoteAdmin(pool, base, emails);
   const streak = await readStreak(pool, user.id);
-  return { ...user, display_locale, ...streak };
+  return { ...user, display_locale, display_name, ...streak };
 }
 
 function filler(): Promise<string> {
@@ -124,10 +124,18 @@ export function registerAuthRoutes(
       const passwordHash = await hashPassword(body.password);
       try {
         const inserted = await pool.query<SessionUserRow>(
-          `INSERT INTO users (email, password_hash, native_lang, target_lang, level, streak_freeze_count, display_locale)
-           VALUES ($1, $2, $3, $4, $5, 1, $6)
-           RETURNING id, email, native_lang, target_lang, level, plan, role, display_locale`,
-          [body.email, passwordHash, body.native_lang, body.target_lang, body.level, body.display_locale ?? "pt"],
+          `INSERT INTO users (email, password_hash, native_lang, target_lang, level, streak_freeze_count, display_locale, display_name)
+           VALUES ($1, $2, $3, $4, $5, 1, $6, $7)
+           RETURNING ${SESSION_USER_COLUMNS}`,
+          [
+            body.email,
+            passwordHash,
+            body.native_lang,
+            body.target_lang,
+            body.level,
+            body.display_locale ?? "pt",
+            body.display_name ?? null,
+          ],
         );
         const created = inserted.rows[0];
         if (!created) {
@@ -197,6 +205,7 @@ export function registerAuthRoutes(
           plan: row.plan,
           role: row.role,
           display_locale: row.display_locale,
+          display_name: row.display_name,
         },
         emails,
       );

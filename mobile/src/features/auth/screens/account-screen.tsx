@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Image, Linking, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { router, useLocalSearchParams, type Href } from "expo-router";
 import { confirmPasswordReset, fetchMailInbox, requestPasswordReset, resendAccountEmail } from "@/api/auth";
@@ -6,14 +6,10 @@ import { TactileButton } from "@/components/tactile/tactile-button";
 import { TactileIcon } from "@/components/tactile/tactile-icon";
 import { TactileLogo } from "@/components/tactile/tactile-logo";
 import { tactile, ledge } from "@/components/tactile/tokens";
-import { LanguageChoice } from "@/features/auth/components/language-choice";
 import { LocaleMenu } from "@/features/auth/components/locale-menu";
 import { TactileField } from "@/features/auth/components/tactile-field";
 import {
-  STUDY_TARGETS,
-  SUPPORT_LANGS,
   accountErrorMessage,
-  changePair,
   classifySignIn,
   cooldownLeft,
   defaultPair,
@@ -22,14 +18,12 @@ import {
   passwordStrengthOf,
   secondFactorCode,
   sixDigitCode,
-  type LanguagePair,
 } from "@/features/auth/model/account-model";
 import { holdEntry } from "@/features/auth/model/entry-hold";
-import { languageLabel } from "@/features/shell/model/shell-model";
 import { ACCOUNT_COPY, type AccountCopy } from "@/lib/copy/account";
 import { useAreaCopy } from "@/lib/copy/area";
 import { firstDayHref, syncFirstDay } from "@/lib/first-day";
-import { LOCALE_BCP47, useLocale } from "@/lib/i18n";
+import { useLocale } from "@/lib/i18n";
 import { finishSignIn, finishVerify, getSession, sendLoginCode, signIn, signUp } from "@/lib/session";
 
 type Step =
@@ -41,7 +35,12 @@ type Step =
   | { kind: "forgot" }
   | { kind: "reset"; email: string };
 
-type FieldErrors = { email?: string; password?: string; code?: string };
+type FieldErrors = { name?: string; email?: string; password?: string; code?: string };
+
+/** Mesmo teto da API (cadastro e PATCH /account/settings). */
+/** 2 a 40 letras: o mesmo limite do servidor e do banco (users_display_name_len). */
+const NAME_MIN = 2;
+const NAME_MAX = 40;
 
 const CAST = ["einstein", "curie", "feynman", "davinci"] as const;
 
@@ -61,7 +60,6 @@ function initialStep(mode: string | undefined, legacyCreate: string | undefined)
 export function AccountScreen() {
   const t = useAreaCopy(ACCOUNT_COPY);
   const locale = useLocale();
-  const bcp47 = LOCALE_BCP47[locale];
   const params = useLocalSearchParams<{ mode?: string; email?: string; criar?: string }>();
   const { width } = useWindowDimensions();
   const wide = width >= 960;
@@ -70,7 +68,7 @@ export function AccountScreen() {
   const [email, setEmail] = useState(typeof params.email === "string" ? params.email : "");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
-  const [pair, setPair] = useState<LanguagePair>(() => defaultPair(locale));
+  const [name, setName] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -79,7 +77,6 @@ export function AccountScreen() {
   const [now, setNow] = useState(() => Date.now());
   const [inboxUrl, setInboxUrl] = useState<string | null>(null);
 
-  const nameFor = useCallback((code: string) => languageLabel(code, bcp47), [bcp47]);
   const wait = cooldownLeft(sentAt, now);
 
   useEffect(() => {
@@ -193,19 +190,26 @@ export function AccountScreen() {
 
   function submitSignUp() {
     const errors: FieldErrors = {};
+    const displayName = name.trim();
+    if (displayName.length < NAME_MIN) {
+      errors.name = t.nameRequired;
+    }
     checkEmail(errors);
     if (!passwordAccepted(password)) {
       errors.password = t.shortPassword;
     }
     setFieldErrors(errors);
-    if (errors.email || errors.password) {
+    if (errors.name || errors.email || errors.password) {
       return;
     }
+    // O par de idiomas é escolhido no onboarding; aqui vai só o padrão do idioma da interface.
+    const pair = defaultPair(locale);
     void run(async () => {
       holdEntry(true);
       const result = await signUp({
         email: email.trim(),
         password,
+        display_name: displayName,
         native_lang: pair.support,
         target_lang: pair.target,
         display_locale: locale,
@@ -386,6 +390,21 @@ export function AccountScreen() {
   } else if (step.kind === "signUp") {
     body = (
       <>
+        <TactileField
+          testID="account-name"
+          label={t.nameLabel}
+          value={name}
+          onChangeText={(value) => {
+            setName(value);
+            setFieldErrors((current) => ({ ...current, name: undefined }));
+          }}
+          placeholder={t.namePlaceholder}
+          autoComplete="name"
+          textContentType="name"
+          autoCapitalize="words"
+          maxLength={NAME_MAX}
+          error={fieldErrors.name}
+        />
         {emailField}
         <TactileField
           testID="account-password"
@@ -403,23 +422,6 @@ export function AccountScreen() {
           hint={strengthText}
           showLabel={t.showPassword}
           hideLabel={t.hidePassword}
-        />
-        <LanguageChoice
-          testID="account-target"
-          label={t.targetLabel}
-          options={STUDY_TARGETS}
-          value={pair.target}
-          onChange={(value) => setPair((current) => changePair(current, "target", value))}
-          nameFor={nameFor}
-        />
-        <LanguageChoice
-          testID="account-support"
-          label={t.supportLabel}
-          hint={t.supportHint}
-          options={SUPPORT_LANGS}
-          value={pair.support}
-          onChange={(value) => setPair((current) => changePair(current, "support", value))}
-          nameFor={nameFor}
         />
         <Primary testID="account-submit" label={pending ? t.sending : t.signUpAction} disabled={pending} onPress={submitSignUp} />
       </>

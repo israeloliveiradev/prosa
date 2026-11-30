@@ -1,5 +1,6 @@
 import { Redirect, router, type Href } from "expo-router";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import type { AccountMinutes } from "@/api/schemas/auth";
 import { Pressable, Text, View, type ViewStyle } from "react-native";
 import { CefrHistory, CompetenceLine, MeasureBoard } from "@/components/home/measure-panel";
 import { Portrait } from "@/components/persona/portrait";
@@ -21,6 +22,9 @@ import { displayStreak } from "@/features/shell/model/streak-model";
 import { setCastSlot, useCast } from "@/lib/cast";
 import { useAreaCopy } from "@/lib/copy/area";
 import { PROFILE, accountLocale, mindLine, mindName, orderTracks, streakText, type ProfileCopy } from "@/lib/copy/profile";
+import { SHELL_COPY } from "@/lib/copy/shell";
+import { DAILY_MINUTE_CHOICES, saveDailyMinutes } from "@/lib/daily-minutes";
+import { dailyGoalMinutes, useJourney } from "@/lib/journey";
 import { READING, themeLabel } from "@/lib/copy/reading";
 import { tap } from "@/lib/haptics";
 import { DISPLAY_LOCALES, LOCALE_BCP47, getLocale, givenName, setLocale, useLocale, type DisplayLocale } from "@/lib/i18n";
@@ -132,7 +136,7 @@ function SaveNote({ state, copy }: { state: SaveState | undefined; copy: { savin
   );
 }
 
-/** Você: progresso medido, "eu consigo", temas, idiomas, cursos, mentores, voz e atalhos. Sem números inventados. */
+/** Você: ajustes da sessão, progresso medido, "eu consigo", temas, idiomas, cursos, mentores e atalhos. Sem números inventados. */
 export default function ProfileScreen() {
   const session = useSession();
   const locale = useLocale();
@@ -147,6 +151,10 @@ export default function ProfileScreen() {
   const [localeState, setLocaleState] = useState<SaveState | undefined>(undefined);
   const [mindState, setMindState] = useState<Partial<Record<CastSlot, SaveState>>>({});
   const [leaving, setLeaving] = useState(false);
+  const [minutesState, setMinutesState] = useState<SaveState | undefined>(undefined);
+  const shell = useAreaCopy(SHELL_COPY);
+  // Os minutos que a sessão usa de verdade (jornada deste aparelho).
+  const dailyMinutes = dailyGoalMinutes(useJourney());
   const path = usePath();
   const token = session?.token;
   const targetLang = session?.user?.target_lang ?? "en";
@@ -191,7 +199,7 @@ export default function ProfileScreen() {
 
   const user = session.user;
   const tag = LOCALE_BCP47[locale];
-  const name = givenName(user.email, user.display_name);
+  const name = givenName(user.display_name) || user.email;
   const level = user.level ?? "A2";
   const target = languageLabel(targetLang, tag);
   const support = languageLabel(user.native_lang ?? "pt", tag);
@@ -278,6 +286,20 @@ export default function ProfileScreen() {
     }
   }
 
+  async function chooseMinutes(minutes: AccountMinutes) {
+    if (minutes === dailyMinutes || minutesState === "saving") {
+      return;
+    }
+    void tap("light");
+    setMinutesState("saving");
+    try {
+      await saveDailyMinutes(minutes);
+      setMinutesState("saved");
+    } catch {
+      setMinutesState("failed");
+    }
+  }
+
   async function leave() {
     if (leaving) {
       return;
@@ -305,7 +327,6 @@ export default function ProfileScreen() {
     { id: "life", href: "/life", title: t.linkLife, detail: t.linkLifeDetail },
     { id: "guide", href: "/guide", title: t.linkGuide, detail: t.linkGuideDetail },
     { id: "org", href: "/org" as Href, title: t.linkOrg, detail: t.linkOrgDetail },
-    { id: "settings", href: "/settings", title: t.linkSettings, detail: t.linkSettingsDetail },
   ];
 
   return (
@@ -324,7 +345,7 @@ export default function ProfileScreen() {
               <Text accessibilityRole="header" className="font-display text-2xl font-extrabold text-[#111C2D]">
                 {name}
               </Text>
-              <Text className="text-sm text-[#64748B]">{user.email}</Text>
+              {name !== user.email ? <Text className="text-sm text-[#64748B]">{user.email}</Text> : null}
               <Text className="mt-1 text-sm text-[#3D4947]">{fill(t.studying, { target, support })}</Text>
               <View className="mt-2 flex-row flex-wrap gap-2">
                 <Pill label={fill(t.levelBadge, { level })} tone="teal" />
@@ -335,6 +356,33 @@ export default function ProfileScreen() {
           </View>
         </View>
       </TactileCard>
+
+      <Section
+        title={t.linkSettings}
+        dek={t.settingsDek}
+        action={<TactileButton testID="profile-open-settings" label={t.allSettings} variant="secondary" size="sm" onPress={() => router.push("/settings")} />}
+      >
+        <View testID="profile-minutes" accessibilityRole="radiogroup" accessibilityLabel={t.linkSettings} className="flex-row flex-wrap gap-2">
+          {DAILY_MINUTE_CHOICES.map((minutes) => {
+            const selected = minutes === dailyMinutes;
+            return (
+              <Pressable
+                key={minutes}
+                testID={`profile-minutes-${minutes}`}
+                accessibilityRole="radio"
+                accessibilityState={{ selected, checked: selected, disabled: minutesState === "saving" }}
+                aria-checked={selected}
+                onPress={() => void chooseMinutes(minutes)}
+                className={`min-h-11 cursor-pointer items-center justify-center rounded-xl border px-5 ${selected ? "bg-[#0D9488]" : "bg-white"}`}
+                style={{ borderColor: selected ? "#0F766E" : "#E2E8F0", boxShadow: selected ? "0 3px 0 #0F766E" : "0 3px 0 #E2E8F0" } as ViewStyle}
+              >
+                <Text className={`text-sm font-bold ${selected ? "text-white" : "text-[#111C2D]"}`}>{shell.minutes(minutes)}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <SaveNote state={minutesState} copy={{ saving: t.mentorSaving, saved: fill(t.minutesSaved, { n: String(dailyMinutes) }), failed: t.minutesFailed }} />
+      </Section>
 
       <Section title={t.progressTitle} dek={t.progressDek}>
         <View className="gap-4">

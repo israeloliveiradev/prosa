@@ -1,6 +1,6 @@
 import { View, StyleSheet } from "react-native";
 import { Text } from "@/ui/text";
-import { useTheme } from "@/theme/ThemeContext";
+import { tactile } from "@/components/tactile/tokens";
 import { useCopy } from "@/lib/i18n";
 import { useAreaCopy } from "@/lib/copy/area";
 import { SHELL_COPY } from "@/lib/copy/shell";
@@ -34,7 +34,6 @@ export function SessionRuler({
   showLabels = true,
   testID = "session-ruler",
 }: SessionRulerProps) {
-  const { palette } = useTheme();
   const copy = useCopy();
   const shell = useAreaCopy(SHELL_COPY);
 
@@ -69,8 +68,8 @@ export function SessionRuler({
       }}
       style={styles.container}
     >
-      {/* Régua de segmentos */}
-      <View style={[styles.rulerTrack, { height: compact ? 10 : 20 }]}>
+      {/* Régua de segmentos: feitas em verde cheio, a atual em verde médio, as próximas em branco. */}
+      <View style={[styles.rulerTrack, { height: compact ? 8 : 12 }]}>
         {segments.map((seg) => {
           const isDone = currentSeconds >= seg.end;
           const isActive = currentSeconds >= seg.start && currentSeconds < seg.end;
@@ -89,13 +88,8 @@ export function SessionRuler({
                 styles.segment,
                 {
                   flex: seg.duration,
-                  backgroundColor: isDone
-                    ? palette.active
-                    : isActive
-                    ? palette.accentSoft
-                    : palette.raised,
-                  borderColor: isActive ? palette.accent : "transparent",
-                  borderWidth: isActive ? 1 : 0,
+                  backgroundColor: isDone ? tactile.primary : isActive ? RULER_CURRENT : tactile.surface,
+                  borderColor: isDone || isActive ? tactile.primary : RULER_CURRENT,
                 },
               ]}
             >
@@ -105,7 +99,7 @@ export function SessionRuler({
                     styles.segmentFill,
                     {
                       width: `${Math.round(progressRatio * 100)}%`,
-                      backgroundColor: palette.accent,
+                      backgroundColor: tactile.primary,
                     },
                   ]}
                 />
@@ -140,6 +134,9 @@ export function SessionRuler({
   );
 }
 
+/** Verde médio do cartão de destaque (mesma cor da borda do TactilePanel "accent"). */
+const RULER_CURRENT = "#99D5CC";
+
 const styles = StyleSheet.create({
   container: {
     width: "100%",
@@ -149,11 +146,14 @@ const styles = StyleSheet.create({
     width: "100%",
     flexDirection: "row",
     alignItems: "center",
-    gap: 3,
+    gap: 4,
   },
   segment: {
     height: "100%",
-    borderRadius: 4,
+    // Uma etapa curta (ex.: 0,8 min numa sessão de 10) nunca vira um risco.
+    minWidth: 14,
+    borderRadius: 999,
+    borderWidth: 1,
     overflow: "hidden",
   },
   segmentFill: {
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   labelsRow: {
     width: "100%",
     flexDirection: "row",
-    gap: 3,
+    gap: 4,
   },
   labelText: {
     fontSize: 11,

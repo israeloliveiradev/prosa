@@ -82,6 +82,7 @@ export const passwordOnlyBodySchema = z.object({
 
 export const accountSettingsBodySchema = z
   .object({
+    /** 2 a 40 letras, como no cadastro e no banco (users_display_name_len). */
     display_name: z.string().trim().min(2).max(40).nullable().optional(),
     display_locale: displayLocaleSchema.optional(),
     reminder_enabled: z.boolean().optional(),

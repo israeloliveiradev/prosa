@@ -208,15 +208,13 @@ export function brandedMail(input: {
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
             <tr>
               <td style="vertical-align:middle;width:48px;">
-                <div style="width:44px;height:44px;background-color:#18181B;border-radius:12px;box-shadow:0 3px 0 #09090B;border:1px solid #2E2E33;text-align:center;line-height:44px;">
-                  <svg width="24" height="24" viewBox="0 0 64 64" fill="none" style="vertical-align:middle;display:inline-block;">
-                    <rect x="18" y="16" width="7" height="26" rx="3.5" fill="#FFFFFF"/>
-                    <path d="M22 16H36C42.0751 16 47 20.9249 47 27C47 33.0751 42.0751 38 36 38H22V16Z" fill="#FFFFFF"/>
-                    <path d="M25 21H35.5C38.5376 21 41 23.4624 41 26.5C41 29.5376 38.5376 32 35.5 32H25V21Z" fill="#18181B"/>
-                    <polygon points="18,40 21.5,46 25,40" fill="#E2E8F0"/>
-                    <circle cx="47" cy="16" r="4" fill="#0D9488"/>
-                  </svg>
-                </div>
+                <!-- O selo do app (verde, "P" e ponto laranja) feito só de HTML: Gmail e Outlook apagam SVG
+                     e não buscam imagem de um servidor local, e o selo antigo virava um quadrado preto vazio. -->
+                <table role="presentation" cellspacing="0" cellpadding="0" style="border-collapse:separate;">
+                  <tr>
+                    <td width="44" height="44" align="center" valign="middle" bgcolor="#0D9488" style="width:44px;height:44px;background-color:#0D9488;border-radius:12px;border-bottom:3px solid #0F766E;text-align:center;vertical-align:middle;font:900 26px/44px ${SANS};color:#FDFBF7;mso-line-height-rule:exactly;">P<span style="display:inline-block;width:7px;height:7px;margin-left:1px;border-radius:7px;background-color:#FF5722;vertical-align:top;line-height:7px;font-size:0;">&nbsp;</span></td>
+                  </tr>
+                </table>
               </td>
               <td style="vertical-align:middle;padding-left:14px;">
                 <span style="font:900 22px/1 ${SANS};letter-spacing:0.08em;color:#1C1917;display:block;">PROSA</span>

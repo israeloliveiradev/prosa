@@ -191,7 +191,7 @@ export async function buildApp(env: Env) {
   const orgs = new OrgService(pool);
 
   const emails = parseAdminEmails(env.ADMIN_EMAILS);
-  const mailer = new Mailer(env);
+  const mailer = new Mailer(env, { warn: (detail, message) => app.log.warn(detail, message) });
   const reset = new PasswordReset(pool, redis, mailer);
   const factors = new SecondFactor(pool, redis, mailer);
   const verify = new EmailVerify(pool, redis, mailer);

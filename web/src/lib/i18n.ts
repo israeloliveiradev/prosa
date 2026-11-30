@@ -744,16 +744,16 @@ export function phaseName(id: "review" | "listen" | "reading" | "shadow" | "jour
   return ui.journal;
 }
 
-export function givenName(email: string, displayName?: string | null): string {
+/**
+ * Primeiro nome do aluno (users.display_name), ou "" sem nome cadastrado. O e-mail não vira
+ * nome: "Israeloliveiracontact" numa saudação parece erro. Sem nome, a tela usa a forma neutra.
+ */
+export function givenName(displayName?: string | null): string {
   const named = displayName?.trim();
-  if (named) {
-    return named.split(/\s+/)[0] ?? named;
-  }
-  const local = email.split("@")[0] ?? "";
-  if (!local) {
+  if (!named) {
     return "";
   }
-  return local.charAt(0).toUpperCase() + local.slice(1);
+  return named.split(/\s+/)[0] ?? named;
 }
 
 hydrateLocale();
