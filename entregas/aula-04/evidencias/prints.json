@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "file": "01-entrada-temas.png",
+      "note": "Entrada do MVP: curso (inglês pelo português, A2) e temas do aluno (Cozinha, Viagens).",
+      "url": "http://127.0.0.1:8081/quiz"
+    },
+    {
+      "file": "02-verificacao-sem-tema.png",
+      "note": "Sem nenhum tema marcado o app não deixa salvar (botão salvar desabilitado: true).",
+      "url": "http://127.0.0.1:8081/quiz"
+    },
+    {
+      "file": "03-hoje-comecar.png",
+      "note": "Tela Hoje: o botão “Começar a sessão de hoje” dispara a geração da lição.",
+      "url": "http://127.0.0.1:8081/"
+    },
+    {
+      "file": "04-gerando-licao.png",
+      "note": "Processamento: o app pediu a lição à API, que monta o prompt e chama a IA.",
+      "url": "http://127.0.0.1:8081/daily?unit=a2-01"
+    },
+    {
+      "file": "05-licao-revisao.png",
+      "note": "Saída (1/2): a sessão abre; os cartões da revisão vêm do vocabulário da lição gerada.",
+      "url": "http://127.0.0.1:8081/daily?unit=a2-01"
+    },
+    {
+      "file": "06-licao-leitura.png",
+      "note": "Saída (2/2): a história gerada pela IA, no nível do aluno, com o vocabulário destacado.",
+      "url": "http://127.0.0.1:8081/daily?unit=a2-01"
+    },
+    {
+      "file": "07-licao-traducao.png",
+      "note": "A tradução completa da história, no idioma de apoio (português).",
+      "url": "http://127.0.0.1:8081/daily?unit=a2-01"
+    },
+    {
+      "file": "08-falha-ia-simulada.png",
+      "note": "Falha simulada: os 2 pedidos de lição receberam 503 (IA indisponível); o app avisa e oferece tentar de novo, sem inventar lição."
+    }
+  ]
+}

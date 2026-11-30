@@ -1,0 +1,128 @@
+{
+  "executado_em": "2026-11-30T18:49:51.904Z",
+  "ambiente": "App web (build estático) em 127.0.0.1:8081, API Fastify em Docker, PostgreSQL, Redis, IA real (Gemini com reservas). E-mail só no Mailpit local.",
+  "aluno_ficticio": {
+    "nome": "Ana Souza",
+    "email": "ana.souza@prosa.test"
+  },
+  "erros_de_pagina": [],
+  "resultados": [
+    {
+      "id": "C1",
+      "situacao": "Cadastro sem nome (e com nome de 1 letra)",
+      "esperado": "O app pede o nome e não envia o cadastro à API.",
+      "observado": "Mensagem “Digite seu nome (pelo menos 2 letras).”; pedidos de cadastro enviados: 0.",
+      "status": "ok",
+      "evidencia": "01-cadastro-sem-nome.png"
+    },
+    {
+      "id": "C2",
+      "situacao": "Cadastro com nome, e-mail e senha",
+      "esperado": "A tela não pede idioma; a conta é criada com o nome; o app pede o código enviado por e-mail.",
+      "observado": "Seletores de idioma na tela: 0. Corpo enviado: {\"email\":\"ana.souza@prosa.test\",\"password\":\"***\",\"display_name\":\"Ana Souza\",\"native_lang\":\"pt\",\"target_lang\":\"en\",\"display_locale\":\"pt\"}. Conta no banco (nome|alvo|apoio|nível): Ana Souza|en|pt|A2.",
+      "status": "ok",
+      "evidencia": "02-cadastro-com-nome.png"
+    },
+    {
+      "id": "C3",
+      "situacao": "E-mail com o código de confirmação",
+      "esperado": "Chega com o selo do Prosa visível (sem imagem externa nem SVG) e o código de 6 dígitos.",
+      "observado": "Assunto “Valide sua conta da Prosa 🚀: 127 325”; selo em HTML: true; código recebido.",
+      "status": "ok",
+      "evidencia": "03-email-codigo.png"
+    },
+    {
+      "id": "C4",
+      "situacao": "Onboarding: idioma, objetivo, temas, tempo e nível",
+      "esperado": "O idioma é escolhido só aqui; a conta guarda inglês pelo português, A2, 10 min, viagem, Cozinha e Viagens.",
+      "observado": "Conta (alvo|apoio|nível|minutos|objetivo|temas): en|pt|A2|10|travel|Cozinha,Viagens.",
+      "status": "ok",
+      "evidencia": [
+        "04-onboarding-idioma.png",
+        "05-onboarding-tempo.png"
+      ]
+    },
+    {
+      "id": "C5",
+      "situacao": "Tela Hoje depois do cadastro",
+      "esperado": "Saudação com o nome (não o e-mail) e sessão com os 10 minutos escolhidos.",
+      "observado": "Saudação “Olá, Ana”; título “10 minutos de prosa”.",
+      "status": "ok",
+      "evidencia": "06-hoje.png"
+    },
+    {
+      "id": "C6",
+      "situacao": "Trocar o tempo da sessão na tela Você",
+      "esperado": "Salva na conta e a tela Hoje passa a mostrar o novo tempo.",
+      "observado": "Aviso “Salvo. A sessão agora tem 20 minutos.”; banco: 20; Hoje: “20 minutos de prosa”. Voltou para 10 (banco: 10).",
+      "status": "ok",
+      "evidencia": "07-voce-ajustes.png"
+    },
+    {
+      "id": "C7",
+      "situacao": "Nome de 1 letra nos Ajustes",
+      "esperado": "O botão Salvar fica bloqueado e a API recusa com 400 (não 500).",
+      "observado": "Botão bloqueado: true; API: 400 {\"error\":\"Invalid request\",\"details\":[\"String must contain at least 2 character(s)\"]}.",
+      "status": "ok",
+      "evidencia": "08-ajustes-nome.png"
+    },
+    {
+      "id": "C8",
+      "situacao": "Perfil sem nenhum tema (entrada vazia)",
+      "esperado": "O app não deixa salvar e a API recusa sem chamar a IA.",
+      "observado": "Botão Salvar bloqueado: true; API: 400 {\"error\":\"Invalid request\",\"details\":[\"Array must contain at least 1 element(s)\"]}.",
+      "status": "ok",
+      "evidencia": "09-temas-vazio.png"
+    },
+    {
+      "id": "C9",
+      "situacao": "Caminho principal: Começar a sessão → IA gera a lição → cartões, leitura e tradução",
+      "esperado": "Lição em inglês A2 sobre a unidade e os temas, relógio de 10:00, tradução em português.",
+      "observado": "API 200 em 2878 ms; lição “A Culinary Journey Through Time”, 152 palavras, 8 itens; relógio “/ 10:00”.",
+      "status": "ok",
+      "evidencia": [
+        "10-gerando-licao.png",
+        "11-sessao-cartoes.png",
+        "12-licao-leitura.png",
+        "13-licao-traducao.png"
+      ],
+      "licao": {
+        "title": "A Culinary Journey Through Time",
+        "story_text": "Imagine time as a train. Last weekend, I traveled to Italy to learn about cooking. Yesterday, I visited a small local market in Rome. I bought fresh tomatoes and pasta. Two days ago, I went to a cooking class. Did you go out on Saturday night? Yes, I went out to a traditional restaurant. I did not eat pizza, but I had a delicious risotto. My friend asked me about the trip. I told her that I loved the food. Did you visit any museums? No, I only focused on the kitchen. Time moves like a beam of light, and these memories are now fixed in my mind. Cooking is a science, just like physics. We learned how to balance flavors perfectly. It was a wonderful experience. I want to go back soon to learn more about their secret recipes. Life is a series of experiments, and this one was truly tasty.",
+        "vocabulary": [
+          "yesterday = ontem",
+          "ago = atrás",
+          "last = último",
+          "weekend = fim de semana",
+          "visit = visitar",
+          "go out = sair",
+          "cooking class = aula de culinária",
+          "fresh tomatoes = tomates frescos"
+        ],
+        "pedido": {
+          "target_lang": "en",
+          "native_lang": "pt",
+          "level": "A2",
+          "topic": "Cozinha",
+          "interests": [
+            "Cozinha",
+            "Viagens"
+          ],
+          "unit_id": "a2-01",
+          "mind_reading": "einstein",
+          "mind_memory": "curie",
+          "mind_speech": "feynman",
+          "mind_journal": "davinci"
+        }
+      }
+    },
+    {
+      "id": "C10",
+      "situacao": "IA indisponível (falha simulada: o navegador de teste troca a resposta por 503)",
+      "esperado": "Aviso claro, botão para tentar de novo e nenhuma lição inventada.",
+      "observado": "Pedidos interceptados: 2; mensagem “A lição não abriu”; botão “Tentar de novo” visível.",
+      "status": "ok",
+      "evidencia": "14-falha-ia-simulada.png"
+    }
+  ]
+}

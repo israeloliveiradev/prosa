@@ -1,0 +1,28 @@
+{
+  "id": "T1",
+  "name": "Entrada vazia: tema em branco",
+  "at": "2026-11-23T12:05:18.702Z",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/lessons/generate-personalized",
+    "body": {
+      "selected_topic": "   "
+    }
+  },
+  "expected": "A API recusa (400) antes de chamar a IA e informa o campo inválido.",
+  "status": 400,
+  "ms": 8,
+  "cache": null,
+  "response": {
+    "error": "Invalid request",
+    "details": [
+      "String must contain at least 1 character(s)"
+    ]
+  },
+  "raw": {
+    "error": "Invalid request",
+    "details": [
+      "String must contain at least 1 character(s)"
+    ]
+  }
+}

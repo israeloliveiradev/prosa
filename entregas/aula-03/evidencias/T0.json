@@ -1,0 +1,31 @@
+{
+  "id": "T0",
+  "name": "Onboarding sem nenhum tema",
+  "at": "2026-11-23T12:05:18.684Z",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/onboarding/quiz",
+    "body": {
+      "interests": [],
+      "level": "A2",
+      "target_lang": "en",
+      "through_lang": "pt"
+    }
+  },
+  "expected": "A API recusa (400) e nada é gravado; a IA não é acionada.",
+  "status": 400,
+  "ms": 15,
+  "cache": null,
+  "response": {
+    "error": "Invalid request",
+    "details": [
+      "Array must contain at least 1 element(s)"
+    ]
+  },
+  "raw": {
+    "error": "Invalid request",
+    "details": [
+      "Array must contain at least 1 element(s)"
+    ]
+  }
+}

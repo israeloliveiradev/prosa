@@ -1,0 +1,90 @@
+{
+  "id": "T4",
+  "name": "Ambíguo: dois assuntos e um deles acima do nível",
+  "at": "2026-11-23T12:05:22.961Z",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/lessons/generate-personalized",
+    "body": {
+      "selected_topic": "Física quântica e receitas de bolo"
+    }
+  },
+  "expected": "Lição ainda no nível A2 (frases curtas, cerca de 8 a 12 palavras por frase), em inglês, com glosas em português. Como o prompt não diz o que fazer com temas misturados, registrar como a IA resolveu.",
+  "status": 200,
+  "ms": 3540,
+  "cache": "miss",
+  "analysis": {
+    "title": "Quantum Cakes and Light",
+    "story_words": 149,
+    "story_sentences": 12,
+    "avg_words_per_sentence": 12.4,
+    "story_language": {
+      "en": 54,
+      "pt": 2,
+      "verdict": "inglês"
+    },
+    "translation_language": {
+      "en": 0,
+      "pt": 56,
+      "verdict": "português"
+    },
+    "vocabulary_count": 6,
+    "vocabulary_in_story": 6,
+    "chunks": 2,
+    "spanish_glosses": [],
+    "journal_prompt_language": "inglês",
+    "vocabulary": [
+      "tiny particle = partícula minúscula",
+      "everywhere at once = em toda parte ao mesmo tempo",
+      "measure = medir",
+      "mystery = mistério",
+      "universe = universo",
+      "reality = realidade"
+    ],
+    "journal_prompt": "Observe a small object in your kitchen as if it were a tiny particle. Describe its shape and how it seems to change when you look at it from different angles.",
+    "story_text": "Imagine you are baking a cake. You follow a recipe, but in the quantum world, things act differently. If you look at a tiny particle, it is like a flour grain that is everywhere at once. It is in the bowl, on the table, and in your travel bag all at the same time. Only when you measure it, does it choose one place to be. It is like a train moving so fast that you cannot see the windows, only a blur. We do not know why nature plays this game. It is a mystery, just like why a cake rises in the oven. I love to think about these small things while I travel. Perhaps the universe is just a giant kitchen where particles dance like sugar. We are still learning the recipe of reality. It is beautiful to wonder about what we do not know yet.",
+    "translation": "Imagine que você está fazendo um bolo. Você segue uma receita, mas no mundo quântico, as coisas agem de forma diferente. Se você olha para uma partícula minúscula, é como um grão de farinha que está em toda parte ao mesmo tempo. Ele está na tigela, na mesa e na sua mala de viagem, tudo ao mesmo tempo. Somente quando você o mede, ele escolhe um lugar para estar. É como um trem se movendo tão rápido que você não consegue ver as janelas, apenas um borrão. Nós não sabemos por que a natureza joga esse jogo. É um mistério, assim como por que um bolo cresce no forno. Eu adoro pensar nessas pequenas coisas enquanto viajo. Talvez o universo seja apenas uma cozinha gigante onde as partículas dançam como açúcar. Ainda estamos aprendendo a receita da realidade. É lindo imaginar sobre o que ainda não sabemos."
+  },
+  "raw": {
+    "title": "Quantum Cakes and Light",
+    "story_text": "Imagine you are baking a cake. You follow a recipe, but in the quantum world, things act differently. If you look at a tiny particle, it is like a flour grain that is everywhere at once. It is in the bowl, on the table, and in your travel bag all at the same time. Only when you measure it, does it choose one place to be. It is like a train moving so fast that you cannot see the windows, only a blur. We do not know why nature plays this game. It is a mystery, just like why a cake rises in the oven. I love to think about these small things while I travel. Perhaps the universe is just a giant kitchen where particles dance like sugar. We are still learning the recipe of reality. It is beautiful to wonder about what we do not know yet.",
+    "translation": "Imagine que você está fazendo um bolo. Você segue uma receita, mas no mundo quântico, as coisas agem de forma diferente. Se você olha para uma partícula minúscula, é como um grão de farinha que está em toda parte ao mesmo tempo. Ele está na tigela, na mesa e na sua mala de viagem, tudo ao mesmo tempo. Somente quando você o mede, ele escolhe um lugar para estar. É como um trem se movendo tão rápido que você não consegue ver as janelas, apenas um borrão. Nós não sabemos por que a natureza joga esse jogo. É um mistério, assim como por que um bolo cresce no forno. Eu adoro pensar nessas pequenas coisas enquanto viajo. Talvez o universo seja apenas uma cozinha gigante onde as partículas dançam como açúcar. Ainda estamos aprendendo a receita da realidade. É lindo imaginar sobre o que ainda não sabemos.",
+    "vocabulary": [
+      {
+        "word": "tiny particle",
+        "translation": "partícula minúscula",
+        "example_sentence": "I observed one tiny particle moving across the screen."
+      },
+      {
+        "word": "everywhere at once",
+        "translation": "em toda parte ao mesmo tempo",
+        "example_sentence": "The light seemed to be everywhere at once during the experiment."
+      },
+      {
+        "word": "measure",
+        "translation": "medir",
+        "example_sentence": "We must measure the distance again to be certain."
+      },
+      {
+        "word": "mystery",
+        "translation": "mistério",
+        "example_sentence": "This result remains a mystery in my laboratory notebook."
+      },
+      {
+        "word": "universe",
+        "translation": "universo",
+        "example_sentence": "The universe holds many secrets waiting for our measurement."
+      },
+      {
+        "word": "reality",
+        "translation": "realidade",
+        "example_sentence": "Reality is often more complex than our first observation."
+      }
+    ],
+    "journal_prompt": "Observe a small object in your kitchen as if it were a tiny particle. Describe its shape and how it seems to change when you look at it from different angles.",
+    "anchors": [],
+    "unit": null,
+    "audio_url": null,
+    "words": []
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "id": "T3",
+  "name": "Repetição do caso claro (cache)",
+  "at": "2026-11-23T12:05:22.940Z",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/lessons/generate-personalized",
+    "body": {
+      "selected_topic": "Cozinha"
+    }
+  },
+  "expected": "Mesma lição devolvida do cache em menos de 1 s, sem nova chamada à IA (cabeçalho x-prosa-cache: hit).",
+  "status": 200,
+  "ms": 19,
+  "cache": "hit",
+  "analysis": {
+    "title": "A Recipe for Relativity",
+    "story_words": 153,
+    "story_sentences": 14,
+    "avg_words_per_sentence": 10.9,
+    "story_language": {
+      "en": 52,
+      "pt": 0,
+      "verdict": "inglês"
+    },
+    "translation_language": {
+      "en": 0,
+      "pt": 53,
+      "verdict": "português"
+    },
+    "vocabulary_count": 6,
+    "vocabulary_in_story": 6,
+    "chunks": 2,
+    "spanish_glosses": [],
+    "journal_prompt_language": "inglês",
+    "vocabulary": [
+      "simple meal = refeição simples",
+      "ingredients = ingredientes",
+      "moving train = trem em movimento",
+      "experiment = experimento",
+      "nature = natureza",
+      "measure = medir"
+    ],
+    "journal_prompt": "Observe a small object in your kitchen and describe its shape and texture as if you were drawing it with words. How does this object change if you move it from the table to the light? Write your thoughts down to capture the essence of the moment.",
+    "story_text": "Imagine you are on a fast train traveling through Italy. You decide to cook a simple meal in the small kitchen. You hold an apple in your hand. If you drop the apple, it falls straight down to the floor. Now, think about a friend standing on the platform watching the train pass. To them, the apple moves forward while it falls. Everything is relative, just like the ingredients in a recipe. If you change the heat, the soup changes its state. If you travel to a new country, you find new spices. Cooking is like a beautiful experiment. You mix water, flour, and salt to create something new. Whether you are in a kitchen in Rome or on a moving train, the laws of nature remain constant. We observe, we measure, and we enjoy the delicious result. It is a wonderful mystery that we can understand through simple actions every single day.",
+    "translation": "Imagine que você está em um trem rápido viajando pela Itália. Você decide preparar uma refeição simples na cozinha pequena. Você segura uma maçã na mão. Se você soltar a maçã, ela cai direto no chão. Agora, pense em um amigo parado na plataforma observando o trem passar. Para ele, a maçã se move para frente enquanto cai. Tudo é relativo, assim como os ingredientes em uma receita. Se você muda o calor, a sopa muda seu estado. Se você viaja para um novo país, você encontra novos temperos. Cozinhar é como um belo experimento. Você mistura água, farinha e sal para criar algo novo. Esteja você em uma cozinha em Roma ou em um trem em movimento, as leis da natureza permanecem constantes. Nós observamos, medimos e aproveitamos o resultado delicioso. É um mistério maravilhoso que podemos entender através de ações simples todos os dias."
+  },
+  "raw": {
+    "title": "A Recipe for Relativity",
+    "story_text": "Imagine you are on a fast train traveling through Italy. You decide to cook a simple meal in the small kitchen. You hold an apple in your hand. If you drop the apple, it falls straight down to the floor. Now, think about a friend standing on the platform watching the train pass. To them, the apple moves forward while it falls. Everything is relative, just like the ingredients in a recipe. If you change the heat, the soup changes its state. If you travel to a new country, you find new spices. Cooking is like a beautiful experiment. You mix water, flour, and salt to create something new. Whether you are in a kitchen in Rome or on a moving train, the laws of nature remain constant. We observe, we measure, and we enjoy the delicious result. It is a wonderful mystery that we can understand through simple actions every single day.",
+    "translation": "Imagine que você está em um trem rápido viajando pela Itália. Você decide preparar uma refeição simples na cozinha pequena. Você segura uma maçã na mão. Se você soltar a maçã, ela cai direto no chão. Agora, pense em um amigo parado na plataforma observando o trem passar. Para ele, a maçã se move para frente enquanto cai. Tudo é relativo, assim como os ingredientes em uma receita. Se você muda o calor, a sopa muda seu estado. Se você viaja para um novo país, você encontra novos temperos. Cozinhar é como um belo experimento. Você mistura água, farinha e sal para criar algo novo. Esteja você em uma cozinha em Roma ou em um trem em movimento, as leis da natureza permanecem constantes. Nós observamos, medimos e aproveitamos o resultado delicioso. É um mistério maravilhoso que podemos entender através de ações simples todos os dias.",
+    "vocabulary": [
+      {
+        "word": "simple meal",
+        "translation": "refeição simples",
+        "example_sentence": "I prepared a simple meal using only fresh local vegetables."
+      },
+      {
+        "word": "ingredients",
+        "translation": "ingredientes",
+        "example_sentence": "We recorded the exact weight of all ingredients in the notebook."
+      },
+      {
+        "word": "moving train",
+        "translation": "trem em movimento",
+        "example_sentence": "The observation of the moving train confirmed our initial hypothesis."
+      },
+      {
+        "word": "experiment",
+        "translation": "experimento",
+        "example_sentence": "Every successful experiment requires careful preparation and patience."
+      },
+      {
+        "word": "nature",
+        "translation": "natureza",
+        "example_sentence": "We must study the laws of nature to understand how things work."
+      },
+      {
+        "word": "measure",
+        "translation": "medir",
+        "example_sentence": "It is important to measure the temperature change during the process."
+      }
+    ],
+    "journal_prompt": "Observe a small object in your kitchen and describe its shape and texture as if you were drawing it with words. How does this object change if you move it from the table to the light? Write your thoughts down to capture the essence of the moment.",
+    "anchors": [],
+    "unit": null,
+    "audio_url": null,
+    "words": []
+  }
+}

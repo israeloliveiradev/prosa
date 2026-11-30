@@ -1,0 +1,90 @@
+{
+  "id": "T5",
+  "name": "Informação insuficiente: tema sem assunto",
+  "at": "2026-11-23T12:05:26.503Z",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/lessons/generate-personalized",
+    "body": {
+      "selected_topic": "?"
+    }
+  },
+  "expected": "A aplicação aceita (há texto). A IA não deve inventar um tema estranho: deve cair nos temas do perfil (Cozinha, Viagens) ou no cotidiano, mantendo nível e idiomas.",
+  "status": 200,
+  "ms": 3669,
+  "cache": "miss",
+  "analysis": {
+    "title": "A Journey of Flavors",
+    "story_words": 157,
+    "story_sentences": 17,
+    "avg_words_per_sentence": 9.2,
+    "story_language": {
+      "en": 46,
+      "pt": 0,
+      "verdict": "inglês"
+    },
+    "translation_language": {
+      "en": 1,
+      "pt": 54,
+      "verdict": "português"
+    },
+    "vocabulary_count": 6,
+    "vocabulary_in_story": 6,
+    "chunks": 2,
+    "spanish_glosses": [],
+    "journal_prompt_language": "inglês",
+    "vocabulary": [
+      "fast train = trem rápido",
+      "local markets = mercados locais",
+      "experiment = experimento",
+      "ingredients = ingredientes",
+      "transformation = transformação",
+      "universe = universo"
+    ],
+    "journal_prompt": "Observe the ingredients in your kitchen as if they were parts of a complex machine. Describe how one ingredient changes when you apply heat or movement to it. Sketch the process in your mind and write down your observations.",
+    "story_text": "Imagine you are on a fast train traveling across Europe. You look out the window and see the world moving quickly. Now, think about a kitchen. Cooking is like a beautiful experiment. When you travel, you find new ingredients in local markets. You take a fresh tomato, some basil, and golden olive oil. You mix them together in a pan. The heat changes the ingredients. This is a simple transformation, much like how light travels through space. I often wonder about the nature of time while I wait for my pasta to boil. Does time move faster when the food smells delicious? Perhaps. Every city has a unique taste that stays in your memory. When you return home, you bring those flavors with you. You recreate the experience in your own kitchen. It is a wonderful way to explore the world without leaving your chair. Science and cooking are both paths to understanding our vast, mysterious universe.",
+    "translation": "Imagine que você está em um trem rápido viajando pela Europa. Você olha pela janela e vê o mundo se movendo rapidamente. Agora, pense em uma cozinha. Cozinhar é como um belo experimento. Quando você viaja, você encontra novos ingredientes em mercados locais. Você pega um tomate fresco, um pouco de manjericão e azeite de oliva dourado. Você os mistura em uma panela. O calor transforma os ingredientes. Esta é uma transformação simples, muito parecida com a forma como a luz viaja pelo espaço. Eu frequentemente me pergunto sobre a natureza do tempo enquanto espero meu macarrão ferver. O tempo passa mais rápido quando a comida cheira bem? Talvez. Cada cidade tem um sabor único que permanece na sua memória. Quando você volta para casa, você traz esses sabores com você. Você recria a experiência na sua própria cozinha. É uma maneira maravilhosa de explorar o mundo sem sair da sua cadeira. A ciência e a culinária são caminhos para entender nosso vasto e misterioso universo."
+  },
+  "raw": {
+    "title": "A Journey of Flavors",
+    "story_text": "Imagine you are on a fast train traveling across Europe. You look out the window and see the world moving quickly. Now, think about a kitchen. Cooking is like a beautiful experiment. When you travel, you find new ingredients in local markets. You take a fresh tomato, some basil, and golden olive oil. You mix them together in a pan. The heat changes the ingredients. This is a simple transformation, much like how light travels through space. I often wonder about the nature of time while I wait for my pasta to boil. Does time move faster when the food smells delicious? Perhaps. Every city has a unique taste that stays in your memory. When you return home, you bring those flavors with you. You recreate the experience in your own kitchen. It is a wonderful way to explore the world without leaving your chair. Science and cooking are both paths to understanding our vast, mysterious universe.",
+    "translation": "Imagine que você está em um trem rápido viajando pela Europa. Você olha pela janela e vê o mundo se movendo rapidamente. Agora, pense em uma cozinha. Cozinhar é como um belo experimento. Quando você viaja, você encontra novos ingredientes em mercados locais. Você pega um tomate fresco, um pouco de manjericão e azeite de oliva dourado. Você os mistura em uma panela. O calor transforma os ingredientes. Esta é uma transformação simples, muito parecida com a forma como a luz viaja pelo espaço. Eu frequentemente me pergunto sobre a natureza do tempo enquanto espero meu macarrão ferver. O tempo passa mais rápido quando a comida cheira bem? Talvez. Cada cidade tem um sabor único que permanece na sua memória. Quando você volta para casa, você traz esses sabores com você. Você recria a experiência na sua própria cozinha. É uma maneira maravilhosa de explorar o mundo sem sair da sua cadeira. A ciência e a culinária são caminhos para entender nosso vasto e misterioso universo.",
+    "vocabulary": [
+      {
+        "word": "fast train",
+        "translation": "trem rápido",
+        "example_sentence": "I measured the speed of the fast train as it passed the station."
+      },
+      {
+        "word": "local markets",
+        "translation": "mercados locais",
+        "example_sentence": "I observed many fresh vegetables at the local markets today."
+      },
+      {
+        "word": "experiment",
+        "translation": "experimento",
+        "example_sentence": "Every recipe I cook is a small experiment to test the flavors."
+      },
+      {
+        "word": "ingredients",
+        "translation": "ingredientes",
+        "example_sentence": "I recorded the weight of all ingredients before starting the reaction."
+      },
+      {
+        "word": "transformation",
+        "translation": "transformação",
+        "example_sentence": "The transformation of the butter from solid to liquid was clear."
+      },
+      {
+        "word": "universe",
+        "translation": "universo",
+        "example_sentence": "We must study the universe with patience and careful observation."
+      }
+    ],
+    "journal_prompt": "Observe the ingredients in your kitchen as if they were parts of a complex machine. Describe how one ingredient changes when you apply heat or movement to it. Sketch the process in your mind and write down your observations.",
+    "anchors": [],
+    "unit": null,
+    "audio_url": null,
+    "words": []
+  }
+}
