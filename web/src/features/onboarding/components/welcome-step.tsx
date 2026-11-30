@@ -4,7 +4,6 @@ import { useTheme } from "@/theme/ThemeContext";
 import { useAreaCopy } from "@/lib/copy/area";
 import { ONBOARDING_COPY } from "@/lib/copy/onboarding";
 import { useCast } from "@/lib/cast";
-import { CORE_SESSION_MINUTES } from "../model/journey-flow";
 import { StepAction, StepFrame } from "./step-frame";
 
 export interface WelcomeStepProps {
@@ -31,12 +30,12 @@ export function WelcomeStep({ onBegin }: WelcomeStepProps) {
     >
       <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.line, borderBottomColor: palette.outline }]}>
         <View style={[styles.minutesBadge, { backgroundColor: palette.primarySoft, borderColor: palette.primary }]}>
-          <Text variant="body" weight="bold" tone="accent" align="center">
-            {t.minutesValue(CORE_SESSION_MINUTES)}
+          <Text variant="body" weight="bold" tone="accent" align="center" numberOfLines={1}>
+            {t.welcomeRange}
           </Text>
         </View>
         <Text variant="body" tone="ink" style={styles.session}>
-          {t.welcomeSession(CORE_SESSION_MINUTES)}
+          {t.welcomeSession}
         </Text>
       </View>
 
@@ -80,8 +79,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 4,
   },
   minutesBadge: {
-    width: 64,
+    minWidth: 64,
     height: 64,
+    paddingHorizontal: 12,
     borderRadius: 16,
     borderWidth: 1.5,
     alignItems: "center",

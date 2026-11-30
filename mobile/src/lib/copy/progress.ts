@@ -22,7 +22,7 @@ export const PROGRESS_COPY = defineArea<ProgressCopy>({
     badgeEarned: "Conquistada",
     badgeLocked: "Bloqueada",
     badges: {
-      first_flame: { name: "Primeira fogueira", description: "Conclua uma sessão de 20 minutos." },
+      first_flame: { name: "Primeira fogueira", description: "Conclua a sua primeira sessão." },
       streak_3: { name: "Três dias", description: "Estude 3 dias seguidos." },
       streak_7: { name: "Semana inteira", description: "Estude 7 dias seguidos." },
       words_10: { name: "Dez palavras", description: "Leve 10 palavras à memória de longo prazo." },
@@ -34,7 +34,7 @@ export const PROGRESS_COPY = defineArea<ProgressCopy>({
     badgeEarned: "Earned",
     badgeLocked: "Locked",
     badges: {
-      first_flame: { name: "First fire", description: "Finish a 20-minute session." },
+      first_flame: { name: "First fire", description: "Finish your first session." },
       streak_3: { name: "Three days", description: "Study 3 days in a row." },
       streak_7: { name: "A whole week", description: "Study 7 days in a row." },
       words_10: { name: "Ten words", description: "Move 10 words into long-term memory." },
@@ -46,7 +46,7 @@ export const PROGRESS_COPY = defineArea<ProgressCopy>({
     badgeEarned: "Erreicht",
     badgeLocked: "Gesperrt",
     badges: {
-      first_flame: { name: "Erstes Feuer", description: "Schließe eine 20-Minuten-Sitzung ab." },
+      first_flame: { name: "Erstes Feuer", description: "Schließe deine erste Sitzung ab." },
       streak_3: { name: "Drei Tage", description: "Lerne 3 Tage hintereinander." },
       streak_7: { name: "Eine ganze Woche", description: "Lerne 7 Tage hintereinander." },
       words_10: { name: "Zehn Wörter", description: "Bring 10 Wörter ins Langzeitgedächtnis." },
@@ -58,7 +58,7 @@ export const PROGRESS_COPY = defineArea<ProgressCopy>({
     badgeEarned: "Obtenu",
     badgeLocked: "Verrouillé",
     badges: {
-      first_flame: { name: "Premier feu", description: "Termine une séance de 20 minutes." },
+      first_flame: { name: "Premier feu", description: "Termine ta première séance." },
       streak_3: { name: "Trois jours", description: "Étudie 3 jours d'affilée." },
       streak_7: { name: "Une semaine entière", description: "Étudie 7 jours d'affilée." },
       words_10: { name: "Dix mots", description: "Fais entrer 10 mots dans ta mémoire à long terme." },
@@ -70,7 +70,7 @@ export const PROGRESS_COPY = defineArea<ProgressCopy>({
     badgeEarned: "Conseguida",
     badgeLocked: "Bloqueada",
     badges: {
-      first_flame: { name: "Primera hoguera", description: "Completa una sesión de 20 minutos." },
+      first_flame: { name: "Primera hoguera", description: "Completa tu primera sesión." },
       streak_3: { name: "Tres días", description: "Estudia 3 días seguidos." },
       streak_7: { name: "Semana completa", description: "Estudia 7 días seguidos." },
       words_10: { name: "Diez palabras", description: "Lleva 10 palabras a la memoria a largo plazo." },
@@ -82,7 +82,7 @@ export const PROGRESS_COPY = defineArea<ProgressCopy>({
     badgeEarned: "Ottenuto",
     badgeLocked: "Bloccato",
     badges: {
-      first_flame: { name: "Primo fuoco", description: "Completa una sessione di 20 minuti." },
+      first_flame: { name: "Primo fuoco", description: "Completa la tua prima sessione." },
       streak_3: { name: "Tre giorni", description: "Studia 3 giorni di fila." },
       streak_7: { name: "Settimana intera", description: "Studia 7 giorni di fila." },
       words_10: { name: "Dieci parole", description: "Porta 10 parole nella memoria a lungo termine." },
@@ -94,7 +94,7 @@ export const PROGRESS_COPY = defineArea<ProgressCopy>({
     badgeEarned: "獲得済み",
     badgeLocked: "未獲得",
     badges: {
-      first_flame: { name: "はじめての火", description: "20分のセッションを1回終える。" },
+      first_flame: { name: "はじめての火", description: "はじめてのセッションを終える。" },
       streak_3: { name: "3日間", description: "3日続けて学習する。" },
       streak_7: { name: "まる1週間", description: "7日続けて学習する。" },
       words_10: { name: "10語", description: "10語を長期記憶に定着させる。" },

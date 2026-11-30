@@ -18,7 +18,8 @@ export interface OnboardingCopy extends Record<string, unknown> {
   welcomeKicker: string;
   welcomeTitle: string;
   welcomeBody: string;
-  welcomeSession: (minutes: number) => string;
+  welcomeRange: string;
+  welcomeSession: string;
   welcomeMentors: string;
   welcomeCta: string;
   roles: { reading: string; memory: string; speech: string; journal: string };
@@ -121,7 +122,9 @@ export const ONBOARDING_COPY = defineArea<OnboardingCopy>({
     welcomeTitle: "Vamos montar o seu plano de estudo.",
     welcomeBody:
       "Você escolhe o idioma, o objetivo, os temas e o tempo por dia. Depois definimos o seu nível, e a primeira sessão é gerada a partir dessas escolhas.",
-    welcomeSession: (minutes) => `A sessão completa tem ${minutes} minutos: revisão, escuta, leitura, fala e escrita.`,
+    welcomeRange: "10–30 min",
+    welcomeSession:
+      "Você escolhe 10, 20 ou 30 minutos por dia. A sessão tem revisão, escuta, leitura, fala e escrita, e se ajusta ao tempo escolhido.",
     welcomeMentors: "Quem acompanha cada parte",
     welcomeCta: "Começar",
     roles: { reading: "Leitura", memory: "Memória", speech: "Fala", journal: "Diário" },
@@ -239,7 +242,9 @@ export const ONBOARDING_COPY = defineArea<OnboardingCopy>({
     welcomeTitle: "Let's build your study plan.",
     welcomeBody:
       "You choose the language, your goal, your themes and your time per day. Then we set your level, and your first session is generated from those choices.",
-    welcomeSession: (minutes) => `The full session takes ${minutes} minutes: review, listening, reading, speaking and writing.`,
+    welcomeRange: "10–30 min",
+    welcomeSession:
+      "You choose 10, 20 or 30 minutes a day. The session has review, listening, reading, speaking and writing, and fits the time you pick.",
     welcomeMentors: "Who guides each part",
     welcomeCta: "Get started",
     roles: { reading: "Reading", memory: "Memory", speech: "Speech", journal: "Journal" },
@@ -357,8 +362,9 @@ export const ONBOARDING_COPY = defineArea<OnboardingCopy>({
     welcomeTitle: "Lass uns deinen Lernplan erstellen.",
     welcomeBody:
       "Du wählst die Sprache, dein Ziel, deine Themen und deine Zeit pro Tag. Danach bestimmen wir dein Niveau, und deine erste Einheit entsteht aus diesen Angaben.",
-    welcomeSession: (minutes) =>
-      `Die vollständige Einheit dauert ${minutes} Minuten: Wiederholung, Hören, Lesen, Sprechen und Schreiben.`,
+    welcomeRange: "10–30 Min.",
+    welcomeSession:
+      "Du wählst 10, 20 oder 30 Minuten pro Tag. Die Einheit umfasst Wiederholung, Hören, Lesen, Sprechen und Schreiben und passt sich der gewählten Zeit an.",
     welcomeMentors: "Wer dich in jedem Teil begleitet",
     welcomeCta: "Los geht's",
     roles: { reading: "Lesen", memory: "Gedächtnis", speech: "Sprechen", journal: "Tagebuch" },
@@ -476,8 +482,9 @@ export const ONBOARDING_COPY = defineArea<OnboardingCopy>({
     welcomeTitle: "Construisons votre plan d'étude.",
     welcomeBody:
       "Vous choisissez la langue, votre objectif, vos thèmes et votre temps par jour. Ensuite, nous définissons votre niveau, et votre première séance est créée à partir de ces choix.",
-    welcomeSession: (minutes) =>
-      `La séance complète dure ${minutes} minutes : révision, écoute, lecture, expression orale et écrite.`,
+    welcomeRange: "10–30 min",
+    welcomeSession:
+      "Vous choisissez 10, 20 ou 30 minutes par jour. La séance comprend révision, écoute, lecture, expression orale et écrite, et s'adapte au temps choisi.",
     welcomeMentors: "Qui vous accompagne à chaque étape",
     welcomeCta: "Commencer",
     roles: { reading: "Lecture", memory: "Mémoire", speech: "Parole", journal: "Journal" },
@@ -595,7 +602,9 @@ export const ONBOARDING_COPY = defineArea<OnboardingCopy>({
     welcomeTitle: "Armemos tu plan de estudio.",
     welcomeBody:
       "Eliges el idioma, tu objetivo, tus temas y tu tiempo diario. Después definimos tu nivel, y tu primera sesión se genera a partir de esas elecciones.",
-    welcomeSession: (minutes) => `La sesión completa dura ${minutes} minutos: repaso, escucha, lectura, habla y escritura.`,
+    welcomeRange: "10–30 min",
+    welcomeSession:
+      "Tú eliges 10, 20 o 30 minutos al día. La sesión tiene repaso, escucha, lectura, habla y escritura, y se ajusta al tiempo elegido.",
     welcomeMentors: "Quién te acompaña en cada parte",
     welcomeCta: "Empezar",
     roles: { reading: "Lectura", memory: "Memoria", speech: "Habla", journal: "Diario" },
@@ -713,7 +722,9 @@ export const ONBOARDING_COPY = defineArea<OnboardingCopy>({
     welcomeTitle: "Costruiamo il tuo piano di studio.",
     welcomeBody:
       "Scegli la lingua, il tuo obiettivo, i tuoi temi e il tempo al giorno. Poi definiamo il tuo livello, e la prima sessione nasce da queste scelte.",
-    welcomeSession: (minutes) => `La sessione completa dura ${minutes} minuti: ripasso, ascolto, lettura, parlato e scrittura.`,
+    welcomeRange: "10–30 min",
+    welcomeSession:
+      "Scegli tu 10, 20 o 30 minuti al giorno. La sessione ha ripasso, ascolto, lettura, parlato e scrittura, e si adatta al tempo scelto.",
     welcomeMentors: "Chi ti accompagna in ogni parte",
     welcomeCta: "Inizia",
     roles: { reading: "Lettura", memory: "Memoria", speech: "Parlato", journal: "Diario" },
@@ -831,7 +842,9 @@ export const ONBOARDING_COPY = defineArea<OnboardingCopy>({
     welcomeTitle: "あなたの学習プランを作りましょう。",
     welcomeBody:
       "学ぶ言語、目的、テーマ、1日の学習時間を選んでください。そのあとレベルを決めると、最初のセッションがその選択から作られます。",
-    welcomeSession: (minutes) => `フルセッションは${minutes}分です：復習、リスニング、リーディング、スピーキング、ライティング。`,
+    welcomeRange: "10〜30分",
+    welcomeSession:
+      "1日10分・20分・30分から選べます。セッションは復習、リスニング、リーディング、スピーキング、ライティングで、選んだ時間に合わせて調整されます。",
     welcomeMentors: "各パートを担当するメンター",
     welcomeCta: "始める",
     roles: { reading: "読解", memory: "記憶", speech: "発話", journal: "日記" },
