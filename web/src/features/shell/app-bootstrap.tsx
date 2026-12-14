@@ -4,7 +4,8 @@ import { syncFirstDay } from "@/lib/first-day";
 import { hydrateGuide } from "@/lib/guide";
 import { hydrateJourney } from "@/lib/journey";
 import { kv } from "@/lib/kv";
-import { bindProgressLang, dropForeignGlosses, flushReviews, hydrateProgress, setPro } from "@/lib/progress";
+import { consumePresentationReset } from "@/lib/present-mode";
+import { bindProgressLang, clearLocalProgress, dropForeignGlosses, flushReviews, hydrateProgress, setPro } from "@/lib/progress";
 import { getSession, hydrateSession, refreshSession, useSession } from "@/lib/session";
 import { wipeDeviceStudy } from "@/lib/wipe-device";
 
@@ -32,6 +33,9 @@ export function AppBootstrap({ children }: AppBootstrapProps) {
 
   // 1. Hidratação dos stores locais e refresh inicial de sessão
   useEffect(() => {
+    if (consumePresentationReset()) {
+      clearLocalProgress();
+    }
     hydrateProgress();
     hydrateSession();
     hydrateJourney();

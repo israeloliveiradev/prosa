@@ -1,10 +1,11 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Image, ScrollView, Text, View, useWindowDimensions } from "react-native";
-import { useFocusEffect, useRouter, type Href } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { TactileButton } from "@/components/tactile/tactile-button";
 import { TactileIcon } from "@/components/tactile/tactile-icon";
 import { PanelKicker, TactilePanel } from "@/components/tactile/tactile-panel";
 import { tactile } from "@/components/tactile/tokens";
+import { PresentTopicModal } from "@/features/home/components/present-topic-modal";
 import { capitalizeFirst, formatMinutes, longDate, phaseDurations, weekdayShort, xpFraction } from "@/features/home/model/home-model";
 import { useTodayPlan } from "@/features/home/model/use-today-plan";
 import { CurrentUnitCard } from "@/features/path/components/current-unit-card";
@@ -19,6 +20,7 @@ import { PATH_COPY } from "@/lib/copy/path";
 import { SHELL_COPY } from "@/lib/copy/shell";
 import { LOCALE_BCP47, givenName, phaseName, useLocale } from "@/lib/i18n";
 import { dailyGoalMinutes, useJourney } from "@/lib/journey";
+import { isPresentationMode } from "@/lib/present-mode";
 import { refreshSession, useSession } from "@/lib/session";
 import { displayStreak } from "@/features/shell/model/streak-model";
 import { themeLabel } from "@/lib/themes";
@@ -58,6 +60,14 @@ export function HomeScreen() {
   );
   const dailyMinutes = dailyGoalMinutes(useJourney());
   const cast = useCast();
+  const [topicModalOpen, setTopicModalOpen] = useState(false);
+  const presentMode = isPresentationMode();
+  const routeParams = useLocalSearchParams<{ openTopic?: string }>();
+  useEffect(() => {
+    if (presentMode && routeParams.openTopic) {
+      setTopicModalOpen(true);
+    }
+  }, [presentMode, routeParams.openTopic]);
   const { width } = useWindowDimensions();
   const layout = shellLayoutFor(width);
   const contentWidth = width - (layout === "wide" ? 256 : layout === "rail" ? 96 : 0);
@@ -142,7 +152,13 @@ export function HomeScreen() {
           variant={status === "done" ? "secondary" : "primary"}
           size="xl"
           fullWidth={phone}
-          onPress={() => router.push(dailyHref(currentUnitId) as Href)}
+          onPress={() => {
+            if (presentMode) {
+              setTopicModalOpen(true);
+              return;
+            }
+            router.push(dailyHref(currentUnitId) as Href);
+          }}
           icon={<TactileIcon name={status === "done" ? "check" : "play"} size={20} color={status === "done" ? tactile.primaryInk : "#FFFFFF"} fill={status === "done" ? "none" : "#FFFFFF"} />}
         />
       </View>
@@ -281,6 +297,20 @@ export function HomeScreen() {
           </View>
         )}
       </View>
+      {presentMode ? (
+        <PresentTopicModal
+          visible={topicModalOpen}
+          onClose={() => setTopicModalOpen(false)}
+          onSelectTopic={(chosenTopic) => {
+            setTopicModalOpen(false);
+            router.push(`/daily?topic=${encodeURIComponent(chosenTopic)}&demo=1` as Href);
+          }}
+          onUseDefault={() => {
+            setTopicModalOpen(false);
+            router.push(dailyHref(currentUnitId) as Href);
+          }}
+        />
+      ) : null}
     </ScrollView>
   );
 }

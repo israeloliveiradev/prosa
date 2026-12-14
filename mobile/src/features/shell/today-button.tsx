@@ -1,11 +1,12 @@
 import { Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 import { TactileButton } from "@/components/tactile/tactile-button";
 import { TactileIcon } from "@/components/tactile/tactile-icon";
 import { tactile } from "@/components/tactile/tokens";
 import type { SessionStatus } from "@/features/home/model/home-model";
 import { useAreaCopy } from "@/lib/copy/area";
 import { SHELL_COPY } from "@/lib/copy/shell";
+import { isPresentationMode } from "@/lib/present-mode";
 
 /** Botão principal da barra lateral: começar, continuar ou rever a sessão de hoje (/daily). */
 export function TodayButton({ status, minutes, compact = false }: { status: SessionStatus; minutes: number; compact?: boolean }) {
@@ -18,7 +19,19 @@ export function TodayButton({ status, minutes, compact = false }: { status: Sess
 
   return (
     <View testID="sidebar-open-daily" accessibilityLabel={label}>
-      <TactileButton variant={done ? "secondary" : "primary"} size={compact ? "md" : "lg"} fullWidth onPress={() => router.push("/daily")} style={compact ? { paddingLeft: 6, paddingRight: 6, flexDirection: "column", gap: 4 } : undefined}>
+      <TactileButton
+        variant={done ? "secondary" : "primary"}
+        size={compact ? "md" : "lg"}
+        fullWidth
+        onPress={() => {
+          if (isPresentationMode()) {
+            router.push(`/?openTopic=${Date.now()}` as Href);
+            return;
+          }
+          router.push("/daily");
+        }}
+        style={compact ? { paddingLeft: 6, paddingRight: 6, flexDirection: "column", gap: 4 } : undefined}
+      >
         {compact ? (
           <View style={{ alignItems: "center", gap: 4 }}>
             {icon}

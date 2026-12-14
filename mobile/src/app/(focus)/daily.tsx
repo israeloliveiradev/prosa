@@ -136,7 +136,7 @@ function DailySession({ session }: { session: SessionState }) {
   const locale = useLocale();
   const phaseLabel = usePhaseLabel();
   const cast = useCast();
-  const params = useLocalSearchParams<{ topic?: string; date?: string; personalized?: string; unit?: string }>();
+  const params = useLocalSearchParams<{ topic?: string; date?: string; personalized?: string; unit?: string; demo?: string }>();
   const user = session.user;
   const token = session.token;
   const target = user.target_lang ?? "en";
@@ -147,6 +147,7 @@ function DailySession({ session }: { session: SessionState }) {
   const date = sessionDate(params.date, today);
   const ready = useProgressReady();
   const progress = useProgress();
+  const isDemoCustom = params.demo === "1" && typeof params.topic === "string" && params.topic.trim().length > 0;
   const topic = chooseTopic({
     param: typeof params.topic === "string" ? params.topic : null,
     cached: progress.lessonDate === date ? progress.topic : null,
@@ -173,27 +174,31 @@ function DailySession({ session }: { session: SessionState }) {
     progress.history.find((item) => item.date === date && item.topic === topic)?.lesson ??
     null;
   const pro = user.plan === "pro" || progress.pro;
-  const allowed = pro || (date === today && (progress.lessonDate !== today || Boolean(savedLesson)));
+  const allowed = pro || isDemoCustom || (date === today && (progress.lessonDate !== today || Boolean(savedLesson)));
 
   const query = useQuery({
-    queryKey: ["lesson", date, topic, target, through, level, personalized ? user.id : "shared", lessonUnitId ?? "no-unit"],
+    queryKey: ["lesson", date, topic, target, through, level, personalized ? user.id : "shared", isDemoCustom ? "demo" : (lessonUnitId ?? "no-unit")],
     queryFn: (): Promise<LessonPayload> => {
       if (personalized) {
         return generatePersonalized(token, topic, lessonUnitId);
       }
-      const cognate = level === "A1" && getProgress().cognateKeys.length < 5;
+      const cognate = !isDemoCustom && level === "A1" && getProgress().cognateKeys.length < 5;
+      const safeTopic = topic.trim().slice(0, 120) || "everyday life";
+      const effectiveInterests = isDemoCustom
+        ? [safeTopic.slice(0, 48).trim()].filter(Boolean)
+        : interests.slice(0, 12).map((item) => item.trim().slice(0, 48)).filter(Boolean);
       const request = {
         target_lang: target,
         native_lang: through,
         level,
-        topic,
-        ...(lessonUnitId ? { unit_id: lessonUnitId } : {}),
-        ...(interests.length > 0 ? { interests: interests.slice(0, 12) } : {}),
+        topic: safeTopic,
+        ...(!isDemoCustom && lessonUnitId ? { unit_id: lessonUnitId } : {}),
+        ...(effectiveInterests.length > 0 ? { interests: effectiveInterests } : {}),
         ...(cognate ? { cognate: true } : {}),
       };
       return generateLesson(request, token);
     },
-    enabled: ready && allowed && !savedLesson && lessonUnit !== null,
+    enabled: ready && allowed && !savedLesson && (isDemoCustom || lessonUnit !== null),
     initialData: savedLesson ?? undefined,
     networkMode: "offlineFirst",
     retry: 1,

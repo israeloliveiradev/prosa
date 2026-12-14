@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prosa — Apresentação Interativa + App Ao Vivo (Senac 2026)</title>
+  <meta name="theme-color" content="#FDFBF7" />
+
+  <!-- Fontes oficiais do Prosa (com fallback elegante offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="top-progress-track" aria-hidden="true">
+    <div id="topProgressFill" class="top-progress-fill"></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="deck-shell">
+    <main class="deck-stage" id="deckStage">
+
+      <!-- ============================================================
+           SLIDE 1 — CAPA VIVA & ACESSO DIRETO AO APP
+           ============================================================ -->
+      <section class="slide active" data-slide="1" data-title="Capa — Prosa">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-logo-lockup">
+              <svg width="56" height="56" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+                <rect x="0" y="6" width="60" height="52" rx="16" fill="#0F766E" />
+                <rect x="0" y="0" width="60" height="52" rx="16" fill="#0D9488" />
+                <rect x="1.5" y="1.5" width="57" height="49" rx="14.5" stroke="#14B8A6" stroke-width="1.5" />
+                <rect x="14" y="11" width="7" height="30" rx="3.5" fill="#FDFBF7" />
+                <path d="M18 11H34C40.6274 11 46 16.3726 46 23C46 29.6274 40.6274 35 34 35H18V11Z" fill="#FDFBF7" />
+                <path d="M21 16H33.5C37.0899 16 40 18.9101 40 22.5C40 26.0899 37.0899 29 33.5 29H21V16Z" fill="#0D9488" />
+                <path d="M22 22.5C25.5 21 31 21.5 35 23" stroke="#14B8A6" stroke-width="2" stroke-linecap="round" />
+                <polygon points="14,35 17.5,41 21,35" fill="#E2E8F0" />
+                <circle cx="48" cy="10" r="5" fill="#FF5722" />
+                <circle cx="48" cy="10" r="2.2" fill="#FF8A65" />
+              </svg>
+              <div>
+                <div class="hero-wordmark">Prosa</div>
+                <div class="hero-badge-sub">Apresentação Enxuta · Foco na Aplicação Ao Vivo</div>
+              </div>
+            </div>
+
+            <h1 class="hero-title">
+              Uma sessão diária de idiomas, <em>escrita pela IA</em> a partir do que você gosta
+            </h1>
+
+            <p class="hero-authors">
+              Mateus Oliveira · Israel Oliveira · Marcus Vinicius de Lima · Almir Carlos de Araujo
+            </p>
+            <p class="hero-course">
+              Sistemas Inteligentes II – Projetos Variados de Inteligência Artificial · Centro Universitário Senac · 2026
+            </p>
+
+            <!-- Live server health strip -->
+            <div class="live-status-strip">
+              <span class="status-pill" id="heroApiStatus">
+                <span class="pulse-dot checking"></span>
+                <span>API (3000): verificando...</span>
+              </span>
+              <span class="status-pill" id="heroAppStatus">
+                <span class="pulse-dot checking"></span>
+                <span>App (8081): verificando...</span>
+              </span>
+              <button type="button" class="mini-refresh-btn" onclick="checkLiveServers(true)" title="Verificar novamente">↻</button>
+            </div>
+
+            <div class="hero-cta-row">
+              <button type="button" class="t-btn t-btn-primary" onclick="nextSlide()">
+                <span>Começar (6 slides)</span>
+                <span>→</span>
+              </button>
+              <button type="button" class="t-btn t-btn-amber" onclick="goToSlide(4)">
+                <span>🚀 Ir direto ao App Ao Vivo</span>
+              </button>
+              <button type="button" class="t-btn t-btn-secondary" onclick="togglePresenter()">
+                <span>🎙️ Roteiro (P)</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="cast-grid" id="castGrid">
+              <button type="button" class="cast-card selected" data-mentor="einstein">
+                <span class="cast-role-pill">Leitura</span>
+                <img src="./assets/cast/einstein.png" alt="Albert Einstein" />
+                <span class="cast-name">Einstein</span>
+              </button>
+              <button type="button" class="cast-card" data-mentor="curie">
+                <span class="cast-role-pill">Memória</span>
+                <img src="./assets/cast/curie.png" alt="Marie Curie" />
+                <span class="cast-name">Curie</span>
+              </button>
+              <button type="button" class="cast-card" data-mentor="feynman">
+                <span class="cast-role-pill">Fala</span>
+                <img src="./assets/cast/feynman.png" alt="Richard Feynman" />
+                <span class="cast-name">Feynman</span>
+              </button>
+              <button type="button" class="cast-card" data-mentor="davinci">
+                <span class="cast-role-pill">Diário</span>
+                <img src="./assets/cast/davinci.png" alt="Leonardo da Vinci" />
+                <span class="cast-name">Da Vinci</span>
+              </button>
+            </div>
+
+            <div class="mentor-quote-banner" id="mentorQuoteBanner">
+              <span class="pill pill-teal" id="mentorRoleTag">Leitura · Einstein</span>
+              <span class="mentor-quote-text" id="mentorQuoteText">“Se não dá para desenhar, ainda não entendeu.” — guia a história diária no nível do aluno.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SLIDE 2 — PROBLEMA, ALUNA & SESSÃO ADAPTATIVA (2+3+4 UNIFICADOS)
+           ============================================================ -->
+      <section class="slide" data-slide="2" data-title="Problema, Aluna & MVP">
+        <div class="slide-header-inline">
+          <div>
+            <div class="slide-eyebrow"><span class="dot"></span> Contexto &amp; Recorte do MVP</div>
+            <h2 class="slide-title" style="margin-bottom:0;">Por que autodidatas desistem — e como o Prosa adapta a sessão</h2>
+          </div>
+          <button type="button" class="t-btn t-btn-sm t-btn-secondary" id="btnToggleOutScope" onclick="toggleOutScopeBox()">
+            📋 Ver recorte do MVP
+          </button>
+        </div>
+
+        <!-- Popover opcional: Dentro vs Fora do MVP -->
+        <div class="scope-drawer" id="scopeDrawer" style="display:none;">
+          <div class="scope-drawer-col scope-in">
+            <strong>✓ Dentro do MVP avaliado hoje:</strong> perfil + par válido de idiomas, lição gerada pela IA (com cache), história no nível CEFR com tradução e áudio neural, cartões FSRS e progresso no PostgreSQL.
+          </div>
+          <div class="scope-drawer-col scope-out">
+            <strong>○ Fora desta avaliação:</strong> notícias RSS, duelo 120s, exames simulados, certificado/dossiê, checkout e recursos sociais.
+          </div>
+        </div>
+
+        <div class="combo-grid-2">
+          <!-- Coluna Esquerda: 3 Dores + Curva FSRS -->
+          <div class="stack-col">
+            <div class="pain-tabs" id="problemGrid">
+              <button type="button" class="pain-tab active-pain" data-pain="0">
+                <span class="num-badge sm">1</span>
+                <div>
+                  <strong>Conteúdo genérico</strong>
+                  <small>Tédio rápido sem conexão real</small>
+                </div>
+              </button>
+              <button type="button" class="pain-tab" data-pain="1">
+                <span class="num-badge sm">2</span>
+                <div>
+                  <strong>Pouca retenção</strong>
+                  <small>Vocabulário evapora em dias</small>
+                </div>
+              </button>
+              <button type="button" class="pain-tab" data-pain="2">
+                <span class="num-badge sm">3</span>
+                <div>
+                  <strong>Pouco tempo</strong>
+                  <small>Aulas de 60 min quebram a rotina</small>
+                </div>
+              </button>
+            </div>
+
+            <div class="t-card t-card-teal compact-card" id="painResponseBox">
+              <span class="pill pill-green" style="margin-bottom:6px;">✓ Resposta do Prosa</span>
+              <p id="painResponseText" style="font-size:14px; line-height:1.45; color:var(--ink); font-weight:600;">
+                História inédita gerada pela IA a cada dia nos temas que o aluno escolheu (ex.: Cozinha e Viagens).
+              </p>
+            </div>
+
+            <!-- Curva de Retenção Interativa -->
+            <div class="t-card t-card-raised compact-card">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <strong style="font-size:14.5px; color:var(--ink);">Retenção em 14 dias: sem revisão × FSRS</strong>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="t-btn t-btn-sm t-btn-secondary" id="btnCurveNoSrs" onclick="setRetentionMode(false)">
+                    Sem revisão (~22%)
+                  </button>
+                  <button type="button" class="t-btn t-btn-sm t-btn-primary" id="btnCurveFsrs" onclick="setRetentionMode(true)">
+                    ⚡ FSRS (~94%)
+                  </button>
+                </div>
+              </div>
+
+              <div class="curve-svg-wrap" style="padding:10px 14px;">
+                <div class="curve-legend">
+                  <span>Curva projetada de vocabulário</span>
+                  <span id="curvePercentBadge" style="color:#5EEAD4; font-weight:800;">94% retido (FSRS)</span>
+                </div>
+                <svg viewBox="0 0 460 96" width="100%" height="88" fill="none">
+                  <line x1="20" y1="82" x2="445" y2="82" stroke="#3F3F46" stroke-width="1" />
+                  <line x1="20" y1="16" x2="445" y2="16" stroke="#27272A" stroke-dasharray="4 4" stroke-width="1" />
+                  <path id="curveDecay" d="M20 16 Q95 62 210 74 T440 79" stroke="#FB7185" stroke-width="2.5" stroke-dasharray="5 5" opacity="0.35" />
+                  <path id="curveFsrs" d="M20 16 Q70 30 105 38 L105 18 Q175 28 235 34 L235 16 Q330 22 440 24" stroke="#2DD4BF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle id="revDot1" cx="105" cy="18" r="4.5" fill="#FBBF24" />
+                  <circle id="revDot2" cx="235" cy="16" r="4.5" fill="#FBBF24" />
+                  <text x="20" y="94" fill="#A1A1AA" font-size="10" font-family="monospace">Dia 1</text>
+                  <text x="96" y="94" fill="#FBBF24" font-size="10" font-family="monospace">Rev 1</text>
+                  <text x="226" y="94" fill="#FBBF24" font-size="10" font-family="monospace">Rev 2</text>
+                  <text x="405" y="94" fill="#A1A1AA" font-size="10" font-family="monospace">Dia 14</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna Direita: Aluna Fictícia + Simulador do Relógio -->
+          <div class="t-card compact-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div class="persona-avatar-badge" style="width:46px; height:46px; font-size:20px;">A</div>
+                <div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <strong style="font-size:17px;">Ana Souza</strong>
+                    <span class="pill pill-neutral" style="padding:2px 8px; font-size:11px;">Aluna fictícia</span>
+                  </div>
+                  <div style="font-size:13px; color:var(--muted); font-weight:600;">
+                    Inglês via Português · Nível A2 · <strong id="anaThemeSummary" style="color:var(--ink);">Cozinha e Viagens</strong>
+                  </div>
+                </div>
+              </div>
+              <span class="pill pill-amber" id="simTotalClock">10:00 total</span>
+            </div>
+
+            <div class="sim-chip-panel">
+              <div>
+                <div class="mini-label">Tempo diário (clique para recalcular ao vivo):</div>
+                <div class="chip-row" id="timeChips">
+                  <button type="button" class="choice-chip selected" data-minutes="10">10 min</button>
+                  <button type="button" class="choice-chip" data-minutes="20">20 min</button>
+                  <button type="button" class="choice-chip" data-minutes="30">30 min</button>
+                </div>
+              </div>
+              <div>
+                <div class="mini-label">Temas de interesse (mínimo 1 obrigatório):</div>
+                <div class="chip-row" id="themeChips">
+                  <button type="button" class="choice-chip selected" data-theme="Cozinha">🍳 Cozinha</button>
+                  <button type="button" class="choice-chip selected" data-theme="Viagens">✈️ Viagens</button>
+                  <button type="button" class="choice-chip" data-theme="Cinema">🎬 Cinema</button>
+                  <button type="button" class="choice-chip" data-theme="Tecnologia">💻 Tecnologia</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Saída adaptativa -->
+            <div class="adaptive-output-box">
+              <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+                <h3 style="font-family:var(--font-serif); font-size:24px; color:var(--ink);" id="simSessionHeadline">10 minutos de prosa</h3>
+                <span style="font-size:12px; font-weight:700; color:var(--primary-ink);">EN via PT · A2</span>
+              </div>
+              <p style="font-size:13px; color:var(--body); line-height:1.45; margin-top:4px;" id="simSessionDesc">
+                História inédita sobre <strong>Cozinha e Viagens</strong>, 6 a 8 cartões FSRS, tradução em português, áudio neural e diário.
+              </p>
+
+              <div class="clock-bar" style="margin:10px 0 8px;">
+                <div class="clock-seg" style="width:14%; background:#0D9488;"></div>
+                <div class="clock-seg" style="width:16%; background:#0284C7;"></div>
+                <div class="clock-seg" style="width:36%; background:#F59E0B;"></div>
+                <div class="clock-seg" style="width:26%; background:#8B5CF6;"></div>
+                <div class="clock-seg" style="width:8%; background:#10B981;"></div>
+              </div>
+              <div class="clock-breakdown">
+                <span><i class="seg-dot" style="background:#0D9488"></i> Memória <b id="valMem">1,4 min</b></span>
+                <span><i class="seg-dot" style="background:#0284C7"></i> Escuta <b id="valLis">1,6 min</b></span>
+                <span><i class="seg-dot" style="background:#F59E0B"></i> Leitura <b id="valRead">3,6 min</b></span>
+                <span><i class="seg-dot" style="background:#8B5CF6"></i> Diário <b id="valJour">2,6 min</b></span>
+                <span><i class="seg-dot" style="background:#10B981"></i> Recado <b id="valNote">0,8 min</b></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SLIDE 3 — FLUXO DE IA, GUARDRAILS & INTEGRAÇÕES (5+6+7 UNIFICADOS)
+           ============================================================ -->
+      <section class="slide" data-slide="3" data-title="Fluxo, IA & Guardrails">
+        <div class="slide-header-inline">
+          <div>
+            <div class="slide-eyebrow"><span class="dot"></span> Arquitetura &amp; Papel da IA</div>
+            <h2 class="slide-title" style="margin-bottom:0;">A IA escreve a lição; a API valida e o aluno confere</h2>
+          </div>
+          <div class="sim-controls" style="margin-bottom:0;">
+            <button type="button" class="t-btn t-btn-sm t-btn-primary" onclick="runPipelineSim('happy')">▶ Fluxo OK (200)</button>
+            <button type="button" class="t-btn t-btn-sm t-btn-danger" onclick="runPipelineSim('empty')">⛔ Vazio (400)</button>
+            <button type="button" class="t-btn t-btn-sm t-btn-amber" onclick="runPipelineSim('down')">⚠️ IA Off (503)</button>
+            <button type="button" class="t-btn t-btn-sm t-btn-secondary" onclick="runPipelineSim('badjson')">🔄 JSON (502)</button>
+          </div>
+        </div>
+
+        <!-- Pipeline 6 etapas compacto -->
+        <div class="pipeline-row compact-pipeline" id="pipelineRow">
+          <div class="pipe-node" data-step="1" onclick="inspectPipelineStep(1)">
+            <div>
+              <span class="num-badge sm">1</span>
+              <h4>Entrada</h4>
+              <p>Idioma, nível, temas e tempo.</p>
+            </div>
+            <span class="pipe-owner">App</span>
+          </div>
+          <div class="pipe-node" data-step="2" onclick="inspectPipelineStep(2)">
+            <div>
+              <span class="num-badge sm">2</span>
+              <h4>Verificação</h4>
+              <p>Tema preenchido e par válido.</p>
+            </div>
+            <span class="pipe-owner">API + Zod</span>
+          </div>
+          <div class="pipe-node pipe-ai" data-step="3" onclick="inspectPipelineStep(3)">
+            <div>
+              <span class="num-badge sm" style="background:#D97706; box-shadow:0 3px 0 #92400E;">3</span>
+              <h4>IA gera lição</h4>
+              <p>História, vocabulário e diário.</p>
+            </div>
+            <span class="pipe-owner" style="color:var(--amber-ink);">Gemini + reserva</span>
+          </div>
+          <div class="pipe-node" data-step="4" onclick="inspectPipelineStep(4)">
+            <div>
+              <span class="num-badge sm">4</span>
+              <h4>Conferência</h4>
+              <p>Schema JSON e idioma das glosas.</p>
+            </div>
+            <span class="pipe-owner">API Fastify</span>
+          </div>
+          <div class="pipe-node" data-step="5" onclick="inspectPipelineStep(5)">
+            <div>
+              <span class="num-badge sm">5</span>
+              <h4>Exibição</h4>
+              <p>Cartões, leitura e voz neural.</p>
+            </div>
+            <span class="pipe-owner">App + Worker</span>
+          </div>
+          <div class="pipe-node pipe-human" data-step="6" onclick="inspectPipelineStep(6)">
+            <div>
+              <span class="num-badge sm">6</span>
+              <h4>Pessoa confere</h4>
+              <p>Aluno avalia cada cartão FSRS.</p>
+            </div>
+            <span class="pipe-owner">Humano</span>
+          </div>
+        </div>
+
+        <div class="sim-console" style="margin-bottom:14px; padding:10px 16px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="sim-status-dot" id="simDot"></span>
+            <span id="simLogText">Clique em um cenário acima (ou em qualquer etapa) para simular o trajeto da requisição ao vivo.</span>
+          </div>
+          <span class="pill pill-neutral" id="simHttpTag" style="background:#27272A; color:#5EEAD4; border-color:#3F3F46;">PRONTO</span>
+        </div>
+
+        <!-- Painel inferior com 2 abas: Motor IA/JSON vs Mapa de Integrações -->
+        <div class="t-card compact-card">
+          <div class="subtab-bar">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="choice-chip selected" id="tabBtnAi" onclick="switchArchTab('ai')">🧠 Motor IA &amp; Contrato JSON</button>
+              <button type="button" class="choice-chip" id="tabBtnInt" onclick="switchArchTab('int')">🔌 O que é Integrado × Simulado × Manual</button>
+            </div>
+            <button type="button" class="t-btn t-btn-sm t-btn-secondary" id="toggleJsonBtn" onclick="toggleJsonView()">
+              { } Ver JSON real
+            </button>
+          </div>
+
+          <!-- Aba 1: Motor IA + JSON -->
+          <div id="archTabAi" class="arch-ai-grid">
+            <div class="provider-stack" style="margin-top:0;">
+              <div class="provider-row selected-prov" data-prov="gemini" onclick="selectProvider('gemini')">
+                <div>
+                  <strong style="font-size:13.5px;">1º Gemini 3.1 Flash-Lite</strong>
+                  <div style="font-size:11.5px; color:var(--muted);">Primário · ~2,9s nos testes reais (C9)</div>
+                </div>
+                <span class="pill pill-green">Ativo</span>
+              </div>
+              <div class="provider-row" data-prov="openrouter" onclick="selectProvider('openrouter')">
+                <div>
+                  <strong style="font-size:13.5px;">2º OpenRouter (GPT-4o mini)</strong>
+                  <div style="font-size:11.5px; color:var(--muted);">Reserva automática em caso de falha</div>
+                </div>
+                <span class="pill pill-teal">Standby</span>
+              </div>
+              <div class="provider-row" data-prov="groq" onclick="selectProvider('groq')">
+                <div>
+                  <strong style="font-size:13.5px;">3º Groq (Llama 3.3 70B)</strong>
+                  <div style="font-size:11.5px; color:var(--muted);">Reserva #2 (chave a renovar)</div>
+                </div>
+                <span class="pill pill-amber">Pendência</span>
+              </div>
+            </div>
+
+            <div id="jsonSummaryView" class="json-summary-cards">
+              <div class="mini-spec-pill"><strong>Entrada:</strong> idioma alvo/apoio, nível CEFR, unidade e interesses</div>
+              <div class="mini-spec-pill"><strong>Saída validada:</strong> título, história (130–170 palavras), tradução completa, 6–8 vocábulos com glosa PT-BR e pergunta de diário</div>
+              <div class="mini-spec-pill" style="background:var(--primary-soft); border-color:var(--primary-border); color:var(--primary-ink);">
+                <strong>Regra de ouro:</strong> a IA nunca decide sozinha — Zod valida o formato e, se falhar, o app avisa sem inventar lição.
+              </div>
+            </div>
+
+            <pre class="json-viewer" id="jsonCodeView" style="display:none; max-height:152px;">{
+  <span class="json-key">"title"</span>: <span class="json-str">"A Culinary Journey Through Time"</span>,
+  <span class="json-key">"cefr"</span>: <span class="json-str">"A2"</span>,
+  <span class="json-key">"story"</span>: <span class="json-str">"Last weekend, I traveled to Italy to learn about cooking..."</span>,
+  <span class="json-key">"translation"</span>: <span class="json-str">"No fim de semana passado, viajei para a Itália..."</span>,
+  <span class="json-key">"vocab"</span>: [{ <span class="json-key">"term"</span>: <span class="json-str">"yesterday"</span>, <span class="json-key">"gloss"</span>: <span class="json-str">"ontem"</span> }, { <span class="json-key">"term"</span>: <span class="json-str">"cooking"</span>, <span class="json-key">"gloss"</span>: <span class="json-str">"culinária"</span> }],
+  <span class="json-key">"journalPrompt"</span>: <span class="json-str">"What did you cook last weekend?"</span>
+}</pre>
+          </div>
+
+          <!-- Aba 2: Integrado vs Simulado vs Manual -->
+          <div id="archTabInt" style="display:none;">
+            <div class="int-pills-grid">
+              <div class="int-mini-card" onclick="showToast('Fastify chama Gemini 3.1 Flash-Lite com reserva automática no OpenRouter')">
+                <span class="pill pill-green">Integrada</span>
+                <strong>Geração da lição (IA)</strong>
+                <small>Gemini + fallback OpenRouter via API</small>
+              </div>
+              <div class="int-mini-card" onclick="showToast('Schema Zod + detector de idioma das glosas antes de salvar no PostgreSQL')">
+                <span class="pill pill-green">Integrada</span>
+                <strong>Conferência Zod</strong>
+                <small>Formato e idioma das glosas validados</small>
+              </div>
+              <div class="int-mini-card" onclick="showToast('Kokoro-82M (EN/JA) + Piper ONNX (DE/PT/FR/ES/IT) em Web Worker dedicado')">
+                <span class="pill pill-green">Integrada</span>
+                <strong>Voz neural local</strong>
+                <small>Kokoro-82M + Piper ONNX no navegador</small>
+              </div>
+              <div class="int-mini-card" onclick="showToast('Mailjet em produção e Mailpit nos testes locais isolados')">
+                <span class="pill pill-green">Integrada</span>
+                <strong>E-mail do código</strong>
+                <small>Mailjet / Mailpit com selo HTML</small>
+              </div>
+              <div class="int-mini-card" onclick="showToast('Cenário C10: interceptação HTTP 503 prova o aviso e botão Tentar de novo')">
+                <span class="pill pill-amber">Simulada</span>
+                <strong>Falha da IA (503)</strong>
+                <small>Apenas no teste C10 para provar recuperação</small>
+              </div>
+              <div class="int-mini-card" onclick="showToast('Human-in-the-loop: aluno avalia cada cartão e grupo revisou amostras reais')">
+                <span class="pill pill-violet">Manual</span>
+                <strong>Conferência humana</strong>
+                <small>Aluno avalia cartões + revisão do grupo</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SLIDE 4 — 🚀 PALCO AO VIVO: RODAR A APLICAÇÃO DIRETA!
+           ============================================================ -->
+      <section class="slide slide-live-stage" data-slide="4" data-title="🚀 Prosa Ao Vivo">
+        <div class="live-toolbar">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="pill pill-green" id="stageStatusPill">● App Ao Vivo</span>
+            <strong style="font-family:var(--font-serif); font-size:22px; color:var(--ink);">Prosa rodando direto</strong>
+            <div class="url-bar-inline">
+              <input type="text" id="liveUrlInput" value="http://127.0.0.1:8081/?present=1" aria-label="URL da aplicação local" />
+              <button type="button" class="url-go-btn" onclick="applyLiveUrl()">Ir</button>
+              <button type="button" class="url-go-btn" onclick="reloadLiveFrame()" title="Recarregar app">↻</button>
+              <button type="button" class="url-go-btn" onclick="resetLiveSession()" title="Zerar sessão de hoje (mantém login)">🧹 Zerar</button>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <div class="viewport-toggle">
+              <button type="button" class="vp-btn active" id="btnVpDesktop" onclick="setLiveViewport('desktop')">🖥️ Desktop</button>
+              <button type="button" class="vp-btn" id="btnVpMobile" onclick="setLiveViewport('mobile')">📱 Mobile</button>
+            </div>
+            <button type="button" class="t-btn t-btn-sm t-btn-primary" id="btnExpandStage" onclick="toggleStageExpand()">
+              ⤢ Expandir 100%
+            </button>
+            <button type="button" class="t-btn t-btn-sm t-btn-secondary" onclick="openLiveInNewTab()">
+              ↗ Nova Aba
+            </button>
+            <button type="button" class="t-btn t-btn-sm t-btn-amber" id="btnTogglePlanB" onclick="togglePlanBSandbox()">
+              🛡️ Plano B
+            </button>
+          </div>
+        </div>
+
+        <div class="live-workspace" id="liveWorkspace">
+          <!-- ESQUERDA: Iframe rodando o App real (ou Plano B Sandbox Interativo) -->
+          <div class="live-frame-shell" id="liveFrameShell">
+            <!-- IFRAME REAL DO APP -->
+            <div class="iframe-viewport-wrap" id="iframeViewportWrap">
+              <iframe
+                id="liveAppFrame"
+                src="http://127.0.0.1:8081/?present=1"
+                title="Prosa — Aplicação Ao Vivo"
+                allow="microphone; autoplay; clipboard-read; clipboard-write"
+              ></iframe>
+              <div class="offline-hint-bar" id="offlineHintBar" style="display:none;">
+                <div class="offline-hint-card">
+                  <span class="pill pill-amber">Servidor local ainda não iniciado</span>
+                  <h3 style="font-family:var(--font-serif); font-size:28px; color:#FFFFFF; font-weight:600;">Pronto para rodar o Prosa ao vivo</h3>
+                  <p style="font-size:13.5px; color:#CBD5E1; line-height:1.5;">
+                    Não detectamos resposta em <code id="offlineUrlLabel" style="color:#5EEAD4;">http://127.0.0.1:8081</code>. Suba os serviços locais abaixo e clique em conectar — ou use o Sandbox offline agora mesmo.
+                  </p>
+                  <div class="offline-cmd-box">
+                    <div># 1. Na raiz do projeto (API + PostgreSQL)</div>
+                    <div style="color:#FFFFFF;">docker compose up -d</div>
+                    <div style="margin-top:4px;"># 2. Na pasta mobile/ (App em :8081)</div>
+                    <div style="color:#FFFFFF;">npm run audit:serve</div>
+                  </div>
+                  <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
+                    <button type="button" class="t-btn t-btn-sm t-btn-primary" onclick="reloadLiveFrame()">↻ Conectar agora</button>
+                    <button type="button" class="t-btn t-btn-sm t-btn-amber" onclick="togglePlanBSandbox()">🛡️ Ativar Plano B Offline</button>
+                    <button type="button" class="t-btn t-btn-sm t-btn-secondary" onclick="dismissOfflineOverlay()">Mostrar iframe mesmo assim</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PLANO B: MINI-PROSA INTERATIVO 100% OFFLINE -->
+            <div class="planb-sandbox" id="planBSandbox" style="display:none;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                <div>
+                  <span class="pill pill-amber">🛡️ Plano B · Sandbox Interativo Offline (Saída real do teste C9)</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="t-btn t-btn-sm t-btn-danger" id="toggleFailureDemoBtn" onclick="toggleSandboxFailure()">
+                    ⚠️ Simular Falha 503
+                  </button>
+                  <button type="button" class="t-btn t-btn-sm t-btn-primary" onclick="togglePlanBSandbox()">
+                    🚀 Voltar ao App Real
+                  </button>
+                </div>
+              </div>
+
+              <div class="sandbox-grid" id="sandboxNormal">
+                <div class="t-card compact-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span class="pill pill-teal">Flashcard FSRS</span>
+                    <span style="font-family:var(--font-mono); font-size:12px; font-weight:800; color:var(--muted);" id="fcCounter">Cartão 1 / 3</span>
+                  </div>
+                  <div class="flip-scene" style="height:164px;" onclick="flipFlashcard()">
+                    <div class="flip-card" id="miniFlipCard">
+                      <div class="flip-face">
+                        <span style="font-size:10.5px; font-weight:800; letter-spacing:0.12em; color:var(--primary);">FRENTE</span>
+                        <div style="font-size:28px; font-weight:800; color:var(--ink);" id="fcFront">yesterday</div>
+                        <span style="font-size:12px; color:var(--muted);">Clique para virar ↻</span>
+                      </div>
+                      <div class="flip-face flip-back">
+                        <span style="font-size:10.5px; font-weight:800; letter-spacing:0.12em; color:var(--primary-ink);">TRADUÇÃO (PT-BR)</span>
+                        <div style="font-size:26px; font-weight:800; color:var(--primary-ink);" id="fcBack">ontem</div>
+                        <span style="font-size:12.5px; color:var(--body); font-style:italic;" id="fcContext">“Yesterday, I visited a small local market in Rome.”</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="fsrs-rate-row">
+                    <button type="button" class="rate-btn rate-again" onclick="rateMiniCard('Errei (1m)')"><span>Errei</span><small>1m</small></button>
+                    <button type="button" class="rate-btn rate-hard" onclick="rateMiniCard('Difícil (12h)')"><span>Difícil</span><small>12h</small></button>
+                    <button type="button" class="rate-btn rate-good" onclick="rateMiniCard('Bom (3d)')"><span>Bom</span><small>3d</small></button>
+                    <button type="button" class="rate-btn rate-easy" onclick="rateMiniCard('Fácil (7d)')"><span>Fácil</span><small>7d</small></button>
+                  </div>
+                </div>
+
+                <div class="t-card compact-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                  <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; border-bottom:1.5px solid var(--raised); padding-bottom:8px;">
+                      <strong style="font-size:15px;">A Culinary Journey Through Time</strong>
+                      <span class="pill pill-amber" style="font-size:11px;">A2 · Clique nas palavras</span>
+                    </div>
+                    <p class="story-body" style="font-size:17px; line-height:1.55;">
+                      Imagine time as a train.
+                      <span class="gloss-word" data-word="Last weekend" data-pt="No fim de semana passado">Last weekend</span>,
+                      I traveled to Italy to learn about
+                      <span class="gloss-word" data-word="cooking" data-pt="culinária / cozinhar">cooking</span>.
+                      <span class="gloss-word" data-word="Yesterday" data-pt="Ontem">Yesterday</span>,
+                      I visited a small local
+                      <span class="gloss-word" data-word="market" data-pt="mercado / feira">market</span>
+                      in Rome. I bought
+                      <span class="gloss-word" data-word="fresh tomatoes" data-pt="tomates frescos">fresh tomatoes</span>
+                      and pasta for a cooking class.
+                    </p>
+                    <p class="story-body" id="storyPortuguese" style="display:none; color:var(--primary-ink); background:var(--primary-soft); padding:10px 12px; border-radius:10px; font-size:15px;">
+                      Imagine o tempo como um trem. No fim de semana passado, viajei para a Itália para aprender sobre culinária. Ontem, visitei um pequeno mercado local em Roma. Comprei tomates frescos e massa para uma aula de culinária.
+                    </p>
+                    <div class="gloss-popover" id="glossPopover" style="min-height:38px; padding:8px 12px; font-size:12.5px;">
+                      <span>💡 Clique nos termos em amarelo para ver a glosa PT-BR validada.</span>
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:8px;">
+                    <button type="button" class="t-btn t-btn-sm t-btn-primary" id="btnToggleTranslation" onclick="toggleStoryTranslation()">
+                      🌐 Ver a tradução
+                    </button>
+                    <button type="button" class="t-btn t-btn-sm t-btn-secondary" onclick="openLightbox('./assets/evidencias/12-licao-leitura.png', 'Print real da história gerada pela IA (C9)')">
+                      🔍 Print real (C9)
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="sandboxFailure" style="display:none;">
+                <div class="t-card" style="max-width:660px; margin:24px auto; padding:24px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <h3 style="font-size:20px; font-weight:800;">A lição não abriu</h3>
+                    <span class="pill pill-danger">HTTP 503 · Falha simulada (C10)</span>
+                  </div>
+                  <div class="t-card t-card-danger" style="padding:12px 16px; margin-bottom:16px; font-size:14px; color:var(--danger); font-weight:700;">
+                    A geração da lição não está disponível agora. Nenhum conteúdo falso foi inventado.
+                  </div>
+                  <div style="display:flex; gap:10px;">
+                    <button type="button" class="t-btn t-btn-primary t-btn-sm" onclick="toggleSandboxFailure()">↻ Tentar de novo</button>
+                    <button type="button" class="t-btn t-btn-secondary t-btn-sm" onclick="openLightbox('./assets/evidencias/14-falha-ia-simulada.png', 'Evidência real do teste C10 (Falha 503)')">🔍 Print real (C10)</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DIREITA: Painel compacto do Piloto (oculta ao expandir 100%) -->
+          <aside class="pilot-sidebar" id="pilotSidebar">
+            <div class="t-card t-card-teal compact-card" style="padding:14px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <strong style="font-size:14.5px; color:var(--ink);">Aluna fictícia · Ana Souza</strong>
+                <span class="pill pill-green" style="padding:2px 8px; font-size:10.5px;">A2 · 10m</span>
+              </div>
+              <div class="cred-box" style="margin-top:0; padding:8px 10px; gap:6px;">
+                <div class="cred-line" style="font-size:11.5px;">
+                  <span>ana.souza@prosa.test</span>
+                  <button type="button" class="mini-copy-btn" onclick="copyText('ana.souza@prosa.test', 'E-mail copiado!')">Copiar</button>
+                </div>
+                <div class="cred-line" style="font-size:11.5px;">
+                  <span>senha-ficticia-123</span>
+                  <button type="button" class="mini-copy-btn" onclick="copyText('senha-ficticia-123', 'Senha copiada!')">Copiar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pilot-checklist-wrap">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong style="font-size:12.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;">Roteiro ao vivo</strong>
+                <span class="pill pill-teal" id="demoProgressPill" style="padding:2px 8px; font-size:11px;">0 / 5</span>
+              </div>
+              <div class="demo-checklist compact-checklist" id="demoChecklist">
+                <div class="demo-step-item" onclick="toggleDemoStep(this)">
+                  <span class="num-badge sm">1</span>
+                  <div><strong>Perfil:</strong> Você → Meus temas (EN via PT, A2, Cozinha &amp; Viagens)</div>
+                </div>
+                <div class="demo-step-item" onclick="toggleDemoStep(this)">
+                  <span class="num-badge sm">2</span>
+                  <div><strong>Trava:</strong> desmarcar temas → Salvar bloqueia antes da IA</div>
+                </div>
+                <div class="demo-step-item" onclick="toggleDemoStep(this)">
+                  <span class="num-badge sm">3</span>
+                  <div><strong>Tempo:</strong> Ajustes (10 min) calibrando o relógio da sessão</div>
+                </div>
+                <div class="demo-step-item" onclick="toggleDemoStep(this)">
+                  <span class="num-badge sm">4</span>
+                  <div><strong>IA Ao Vivo:</strong> Hoje → Começar sessão → <em>popup de cenário livre</em> na hora!</div>
+                </div>
+                <div class="demo-step-item" onclick="toggleDemoStep(this)">
+                  <span class="num-badge sm">5</span>
+                  <div><strong>FSRS + Voz + Diário:</strong> cartões, áudio neural e <code>Ctrl+V</code> na escrita</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Opção 1: Escrita rápida em 1 clique (sem digitar em sala) -->
+            <div class="t-card t-card-amber compact-card" style="padding:11px 12px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                <strong style="font-size:12px; color:var(--amber-ink); text-transform:uppercase; letter-spacing:0.05em;">⚡ Escrita rápida (Ctrl+V)</strong>
+                <span style="font-size:10.5px; color:var(--amber-ink); font-weight:700;">1 clique</span>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <button
+                  type="button"
+                  class="quick-copy-row"
+                  onclick="copyText('Last weekend I cooked fresh pasta with tomatoes for my family. It was simple, warm, and delicious.', 'Resposta limpa copiada! Dê Ctrl+V no Diário para fechar de 1ª.')"
+                >
+                  <span>📝 <strong>Resposta limpa</strong> <small>(fecha de 1ª)</small></span>
+                  <span class="mini-copy-tag">Copiar</span>
+                </button>
+                <button
+                  type="button"
+                  class="quick-copy-row"
+                  onclick="copyText('Yesterday I go to a local market and buy fresh tomatoes for cooking pasta.', 'Texto com erro A2 copiado! Mostra a IA corrigindo ao vivo.')"
+                >
+                  <span>🔧 <strong>Com 1 erro A2</strong> <small>(mostra correção)</small></span>
+                  <span class="mini-copy-tag">Copiar</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SLIDE 5 — PROVAS REAIS: 11/11 TESTES & 9 AJUSTES (11+12 UNIFICADOS)
+           ============================================================ -->
+      <section class="slide" data-slide="5" data-title="11/11 Testes & 9 Ajustes">
+        <div class="slide-header-inline">
+          <div>
+            <div class="slide-eyebrow"><span class="dot"></span> Validação Real &amp; Evolução</div>
+            <h2 class="slide-title" style="margin-bottom:0;">11/11 testes aprovados e 9 ajustes pós-uso real</h2>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="choice-chip selected" id="proofTabTests" onclick="switchProofTab('tests')">🧪 11 Testes (C1–C11)</button>
+            <button type="button" class="choice-chip" id="proofTabAdj" onclick="switchProofTab('adj')">✨ 9 Ajustes Antes × Agora (M1–M9)</button>
+          </div>
+        </div>
+
+        <!-- Faixa de métricas objetivas -->
+        <div class="kpi-strip">
+          <div class="kpi-pill"><strong>11/11</strong><span>cenários reais</span></div>
+          <div class="kpi-pill"><strong>381/381</strong><span>testes API</span></div>
+          <div class="kpi-pill"><strong>418/423</strong><span>testes App</span></div>
+          <div class="kpi-pill"><strong>2,9 s</strong><span>IA real (C9)</span></div>
+          <div class="kpi-pill"><strong>9/9</strong><span>ajustes M1–M9</span></div>
+        </div>
+
+        <!-- MODO A: 11 TESTES REAIS -->
+        <div id="proofPanelTests" class="tests-grid" style="align-items:stretch;">
+          <div class="test-list compact-test-list" id="testList"></div>
+
+          <div style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div class="t-card compact-card" style="padding:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <strong style="font-size:13px; color:var(--ink);" id="selectedTestTitle">C9 · IA real: lição em 2,9 s</strong>
+                <span class="pill pill-green" style="padding:2px 8px; font-size:11px;">✓ PASS</span>
+              </div>
+              <div class="shot-frame" style="aspect-ratio:16/9; cursor:zoom-in;" onclick="openCurrentTestLightbox()">
+                <img id="selectedTestImg" src="./assets/evidencias/12-licao-leitura.png" alt="Evidência do teste selecionado" />
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px;">
+                <span style="font-size:12px; color:var(--muted);" id="selectedTestNote">Clique em qualquer cenário C1–C11 à esquerda para inspecionar a captura real.</span>
+                <button type="button" class="mini-copy-btn" onclick="openCurrentTestLightbox()">🔍 Ampliar</button>
+              </div>
+            </div>
+
+            <div class="t-card t-card-amber compact-card" style="padding:11px 14px; font-size:12.5px; color:var(--amber-ink); line-height:1.4;">
+              <strong>Transparência:</strong> nos testes de regressão restam 5 pontos de contraste de cor; em parte das histórias (C9), a IA ainda mistura metáforas de física com o tema escolhido.
+            </div>
+          </div>
+        </div>
+
+        <!-- MODO B: 9 AJUSTES ANTES X AGORA -->
+        <div id="proofPanelAdj" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <span style="font-size:13px; color:var(--muted);">Clique nos cartões (ou nos botões ao lado) para alternar entre o problema encontrado (<strong>Antes</strong>) e a entrega revisada (<strong>Agora</strong>):</span>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="t-btn t-btn-sm t-btn-danger" onclick="setAllAdjustments('before')">Mostrar todos: ANTES</button>
+              <button type="button" class="t-btn t-btn-sm t-btn-primary" onclick="setAllAdjustments('after')">✓ Mostrar todos: AGORA</button>
+            </div>
+          </div>
+          <div class="adj-grid" id="adjGrid"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SLIDE 6 — LIMITAÇÕES, PRÓXIMOS PASSOS & ENCERRAMENTO
+           ============================================================ -->
+      <section class="slide" data-slide="6" data-title="Evolução & Encerramento">
+        <div class="slide-eyebrow"><span class="dot"></span> Transparência &amp; Encerramento</div>
+        <h2 class="slide-title" style="margin-bottom:14px;">Limitações conhecidas, próximos passos e perguntas</h2>
+
+        <div class="lim-grid" style="margin-bottom:18px;">
+          <div class="t-card t-card-amber compact-card" style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;">
+              <h3 style="font-size:17px; font-weight:800; color:var(--amber-ink);">Limitações conhecidas</h3>
+              <span class="pill pill-amber" style="padding:2px 8px; font-size:11px;">Passe o mouse</span>
+            </div>
+            <div class="lim-item compact-lim" data-link="0" onmouseenter="highlightLimitation(0)" onclick="highlightLimitation(0)">
+              <span style="color:var(--streak); font-weight:900;">●</span>
+              <span>História ainda mistura metáforas de física com o tema</span>
+            </div>
+            <div class="lim-item compact-lim" data-link="1" onmouseenter="highlightLimitation(1)" onclick="highlightLimitation(1)">
+              <span style="color:var(--streak); font-weight:900;">●</span>
+              <span>Título ocasionalmente sai no idioma de apoio</span>
+            </div>
+            <div class="lim-item compact-lim" data-link="2" onmouseenter="highlightLimitation(2)" onclick="highlightLimitation(2)">
+              <span style="color:var(--streak); font-weight:900;">●</span>
+              <span>Reserva Groq pendente + cota gratuita de 200 e-mails/dia</span>
+            </div>
+            <div class="lim-item compact-lim" data-link="3" onmouseenter="highlightLimitation(3)" onclick="highlightLimitation(3)">
+              <span style="color:var(--streak); font-weight:900;">●</span>
+              <span>Execução local, dependência de internet e 5 pontos de contraste</span>
+            </div>
+          </div>
+
+          <div class="t-card t-card-teal compact-card" style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;">
+              <h3 style="font-size:17px; font-weight:800; color:var(--primary-ink);">Próximos passos</h3>
+              <span class="pill pill-teal" style="padding:2px 8px; font-size:11px;">Roadmap</span>
+            </div>
+            <div class="lim-item compact-lim" data-step-link="0" onmouseenter="highlightLimitation(0)" onclick="highlightLimitation(0)">
+              <span style="color:var(--primary); font-weight:900;">→</span>
+              <span>Reforçar restrição temática no prompt e reexecutar C9</span>
+            </div>
+            <div class="lim-item compact-lim" data-step-link="1" onmouseenter="highlightLimitation(1)" onclick="highlightLimitation(1)">
+              <span style="color:var(--primary); font-weight:900;">→</span>
+              <span>Validar idioma do título na camada Zod da API</span>
+            </div>
+            <div class="lim-item compact-lim" data-step-link="2" onmouseenter="highlightLimitation(2)" onclick="highlightLimitation(2)">
+              <span style="color:var(--primary); font-weight:900;">→</span>
+              <span>Renovar chave Groq e configurar segundo provedor de e-mail</span>
+            </div>
+            <div class="lim-item compact-lim" data-step-link="3" onmouseenter="highlightLimitation(3)" onclick="highlightLimitation(3)">
+              <span style="color:var(--primary); font-weight:900;">→</span>
+              <span>Fechar os 5 pontos de contraste e publicar o MVP em nuvem</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Faixa limpa de encerramento -->
+        <div class="finale-banner">
+          <div style="display:flex; align-items:center; gap:16px;">
+            <svg width="52" height="52" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+              <rect x="0" y="6" width="60" height="52" rx="16" fill="#0F766E" />
+              <rect x="0" y="0" width="60" height="52" rx="16" fill="#0D9488" />
+              <rect x="14" y="11" width="7" height="30" rx="3.5" fill="#FDFBF7" />
+              <path d="M18 11H34C40.6274 11 46 16.3726 46 23C46 29.6274 40.6274 35 34 35H18V11Z" fill="#FDFBF7" />
+              <path d="M21 16H33.5C37.0899 16 40 18.9101 40 22.5C40 26.0899 37.0899 29 33.5 29H21V16Z" fill="#0D9488" />
+              <circle cx="48" cy="10" r="5" fill="#FF5722" />
+            </svg>
+            <div>
+              <div style="font-family:var(--font-serif); font-size:32px; font-weight:600; color:var(--ink); line-height:1.05;">
+                Obrigado! <span style="color:var(--primary-ink); font-style:italic;">Perguntas?</span>
+              </div>
+              <div style="font-size:13px; color:var(--muted); font-weight:600; margin-top:4px;">
+                Mateus Oliveira · Israel Oliveira · Marcus Vinicius de Lima · Almir Carlos de Araujo · Senac 2026
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="t-btn t-btn-sm t-btn-amber" onclick="goToSlide(4)">🚀 Voltar ao App Ao Vivo</button>
+            <button type="button" class="t-btn t-btn-sm t-btn-secondary" onclick="toggleOverview()">⊞ Mapa (G)</button>
+            <button type="button" class="t-btn t-btn-sm t-btn-primary" onclick="goToSlide(1)">↺ Início</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ============================================================
+         PRESENTER TELEPROMPTER DRAWER (TECLA 'P')
+         ============================================================ -->
+    <aside class="presenter-drawer" id="presenterDrawer" aria-label="Teleprompter do Apresentador">
+      <div class="presenter-timer-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:11px; font-weight:800; color:#94A3B8; text-transform:uppercase;">Cronômetro ao Vivo</span>
+          <span style="font-size:11px; font-weight:700; color:#5EEAD4;" id="slideTimeBudget">~25s</span>
+        </div>
+        <div class="timer-display" id="timerDisplay">08:00</div>
+        <div class="timer-btns">
+          <button type="button" class="timer-mini-btn" id="btnTimerToggle" onclick="toggleTimer()">▶ Iniciar</button>
+          <button type="button" class="timer-mini-btn" onclick="resetTimer()">↺</button>
+          <button type="button" class="timer-mini-btn active" id="btnMode8" onclick="setTimerPreset(8)">8m</button>
+          <button type="button" class="timer-mini-btn" id="btnMode5" onclick="setTimerPreset(5)">5m</button>
+        </div>
+      </div>
+
+      <div class="presenter-script-box">
+        <div class="presenter-speaker-tag">
+          <span id="presenterPartBadge">BLOCO 1 · Abertura</span>
+          <span>·</span>
+          <span id="presenterSlideName">Slide 1/6</span>
+        </div>
+        <div class="presenter-speech" id="presenterSpeechText"></div>
+      </div>
+
+      <div class="presenter-cue-box">
+        <div>
+          <div class="cue-label">🎯 Ação Interativa na Tela</div>
+          <div class="cue-text" id="presenterCueText"></div>
+        </div>
+        <div style="font-size:11px; color:#94A3B8; margin-top:8px;">
+          Atalhos: <code>←/→</code> navegar · <code>A</code> app ao vivo · <code>P</code> roteiro · <code>G</code> mapa · <code>F</code> tela cheia
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============================================================
+         BOTTOM FOOTER BAR
+         ============================================================ -->
+    <footer class="deck-footer">
+      <div class="footer-brand">
+        <svg width="26" height="26" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+          <rect x="0" y="6" width="60" height="52" rx="16" fill="#0F766E" />
+          <rect x="0" y="0" width="60" height="52" rx="16" fill="#0D9488" />
+          <rect x="14" y="11" width="7" height="30" rx="3.5" fill="#FDFBF7" />
+          <path d="M18 11H34C40.6274 11 46 16.3726 46 23C46 29.6274 40.6274 35 34 35H18V11Z" fill="#FDFBF7" />
+          <path d="M21 16H33.5C37.0899 16 40 18.9101 40 22.5C40 26.0899 37.0899 29 33.5 29H21V16Z" fill="#0D9488" />
+          <circle cx="48" cy="10" r="5" fill="#FF5722" />
+        </svg>
+        <span class="footer-brand-name">Prosa</span>
+        <span class="footer-meta">· Apresentação Ao Vivo · Senac 2026</span>
+      </div>
+
+      <div class="footer-dots" id="footerDots" role="tablist" aria-label="Navegação por slides"></div>
+
+      <div class="footer-actions">
+        <button type="button" class="icon-ctrl icon-ctrl-live" id="btnFooterLive" onclick="goToSlide(4)" title="Saltar para o App Ao Vivo (A)">🚀 App</button>
+        <button type="button" class="icon-ctrl" id="btnSound" onclick="toggleSound()" title="Som tátil (M)">🔊</button>
+        <button type="button" class="icon-ctrl" id="btnPresenter" onclick="togglePresenter()" title="Teleprompter & Roteiro (P)">🎙️ Roteiro</button>
+        <button type="button" class="icon-ctrl" onclick="toggleOverview()" title="Mapa de slides (G)">⊞</button>
+        <button type="button" class="icon-ctrl" onclick="toggleFullscreen()" title="Tela cheia (F)">⛶</button>
+        <button type="button" class="icon-ctrl" onclick="prevSlide()" aria-label="Slide anterior">←</button>
+        <span class="slide-counter" id="slideCounter">1 / 6</span>
+        <button type="button" class="icon-ctrl active-ctrl" onclick="nextSlide()" aria-label="Próximo slide">→</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ============================================================
+       MODAL: OVERVIEW GRID ('G')
+       ============================================================ -->
+  <div class="modal-backdrop" id="overviewModal" onclick="if(event.target===this) toggleOverview()">
+    <div class="modal-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <span class="slide-eyebrow" style="margin-bottom:4px;"><span class="dot"></span> Navegação Rápida</span>
+          <h3 style="font-family:var(--font-serif); font-size:28px;">Mapa dos 6 Slides</h3>
+        </div>
+        <button type="button" class="t-btn t-btn-sm t-btn-secondary" onclick="toggleOverview()">Fechar (Esc)</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: LIGHTBOX SCREENSHOT ZOOM
+       ============================================================ -->
+  <div class="modal-backdrop" id="lightboxModal" onclick="closeLightbox()">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:12px;" onclick="event.stopPropagation()">
+      <img id="lightboxImg" class="lightbox-img" src="" alt="Captura ampliada" />
+      <div style="display:flex; align-items:center; gap:14px; background:#111C2D; color:#FFFFFF; padding:10px 18px; border-radius:14px; border:1px solid #334155;">
+        <span id="lightboxCaption" style="font-size:14px; font-weight:700;"></span>
+        <button type="button" class="t-btn t-btn-sm t-btn-secondary" onclick="closeLightbox()">Fechar (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
